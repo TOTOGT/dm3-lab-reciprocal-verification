@@ -1,0 +1,67 @@
+{
+ "version": "DM3-RV-001 v0.3",
+ "statuses": {
+  "PASS": {
+   "meaning": "Requirement met; evidence shows the required action was executed",
+   "counts_as_met": true
+  },
+  "FAIL": {
+   "meaning": "Executed and not met",
+   "counts_as_met": false
+  },
+  "BLOCKED": {
+   "meaning": "Cannot be executed (environment, access, dependency); counts as not met",
+   "counts_as_met": false
+  },
+  "NOT_RUN": {
+   "meaning": "Not yet executed; counts as not met",
+   "counts_as_met": false
+  },
+  "NOT_APPLICABLE": {
+   "meaning": "Only if listed in the jointly approved Applicability Declaration before evaluation; excluded from denominator",
+   "counts_as_met": false
+  }
+ },
+ "external_acceptance": [
+  "PENDING",
+  "ACCEPTED",
+  "REJECTED"
+ ],
+ "evidence_labels": [
+  "CHECKED",
+  "READ",
+  "IMPORTED",
+  "INFERRED",
+  "UNVERIFIED"
+ ],
+ "execution_qualifiers": [
+  "EXECUTED_PINNED",
+  "EXECUTED_NONPINNED",
+  "REPORTED_NOT_VERIFIED",
+  "NOT_RUN"
+ ],
+ "claim_classes": [
+  "formalized",
+  "finite computation",
+  "imported",
+  "not formalized"
+ ],
+ "computation_classes": [
+  "EXACT_SYMBOLIC",
+  "CERTIFIED_INTERVAL",
+  "VALIDATED_NUMERICAL",
+  "EXPLORATORY_FLOAT"
+ ],
+ "dependency_proof_status": [
+  "PROVED_IN_PINNED_LIBRARY",
+  "PROVED_IN_PROJECT",
+  "EXTERNAL_UNFORMALIZED"
+ ],
+ "maturity": [
+  "IMPLEMENTED_TESTED",
+  "IMPLEMENTED_UNTESTED",
+  "PARTLY",
+  "PROPOSED",
+  "CHECKLIST"
+ ]
+}

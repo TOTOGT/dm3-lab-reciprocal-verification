@@ -1,0 +1,156 @@
+From 5bbe4014d7bceb6b9626dc1f899167a9917e6fa0 Mon Sep 17 00:00:00 2001
+From: dm3-lab <sluhcdf@gmail.com>
+Date: Tue, 8 Dec 2026 16:17:11 +0000
+Subject: [PATCH 2/4] LG-2: preflight_007f.py inspects Mathlib at the project
+ root; replay_007f.sh passes it
+
+In the pinned layout Mathlib is the project root, not packages/mathlib, so the sealed dependency-preflight.json read source_inventory FAIL for it. Optional MATHLIB_ROOT argument; inventory()/passes() are importable; 4 unit tests. The sealed JSON is unchanged: a re-run in the real environment is needed to re-seal.
+
+sluhcdf@gmail.com + Sonnet 5.5
+---
+ research/lg-001/supplement/preflight_007f.py  | 56 +++++++++++++------
+ research/lg-001/supplement/replay_007f.sh     |  2 +-
+ .../lg-001/supplement/test_preflight_007f.py  | 41 ++++++++++++++
+ 3 files changed, 82 insertions(+), 17 deletions(-)
+ create mode 100644 research/lg-001/supplement/test_preflight_007f.py
+
+diff --git a/research/lg-001/supplement/preflight_007f.py b/research/lg-001/supplement/preflight_007f.py
+index 91fbe93..a4f74e9 100644
+--- a/research/lg-001/supplement/preflight_007f.py
++++ b/research/lg-001/supplement/preflight_007f.py
+@@ -1,4 +1,9 @@
+-"""LG-007F preflight: read-only dependency source and cache inventory."""
++"""LG-007F preflight: read-only dependency source and cache inventory.
++
++Usage: preflight_007f.py PACKAGES_DIR [MATHLIB_ROOT]
++LG-2 fix: in the pinned layout Mathlib is the project root checkout, not
++PACKAGES_DIR/mathlib. Pass MATHLIB_ROOT to inspect it there; every other
++package is still read from PACKAGES_DIR/<name>."""
+ import json
+ import pathlib
+ import shutil
+@@ -17,27 +22,46 @@ PINS = {
+     "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+     "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204",
+ }
++
+ def git(p, *args):
+     return subprocess.check_output(["git", "-C", str(p), *args], text=True).strip()
+ 
+-base = pathlib.Path(sys.argv[1]).resolve()
+-results = {}
+-for name, pin in PINS.items():
+-    p = base / name
++def inspect_package(p, pin):
+     try:
+         head = git(p, "rev-parse", "HEAD")
+         root = git(p, "rev-parse", "--show-toplevel")
+         changes = git(p, "status", "--porcelain", "--untracked-files=all").splitlines()
+         cache = p / ".lake/build/lib/lean"
+-        results[name] = dict(head=head, expected=pin, pin_match=head==pin,
+-                             root_match=pathlib.Path(root).resolve()==p.resolve(),
+-                             dirty_count=len(changes), dirty_sample=changes[:8],
+-                             cache_directory=cache.is_dir())
++        return dict(head=head, expected=pin, pin_match=head == pin,
++                    root_match=pathlib.Path(root).resolve() == p.resolve(),
++                    dirty_count=len(changes), dirty_sample=changes[:8],
++                    cache_directory=cache.is_dir())
+     except (OSError, subprocess.CalledProcessError) as exc:
+-        results[name] = dict(error=str(exc))
+-ok = all(r.get("pin_match") and r.get("root_match") and r.get("dirty_count")==0
+-         and r.get("cache_directory") for r in results.values())
+-print(json.dumps(dict(packages=results, source_inventory="PASS" if ok else "FAIL",
+-    free_bytes=shutil.disk_usage(base).free, node=shutil.which("node"),
+-    cache_authenticity="UNVERIFIED", acceptance="PENDING"), indent=2))
+-sys.exit(0 if ok else 1)
++        return dict(error=str(exc))
++
++def inventory(base, mathlib_root=None, pins=None):
++    base = pathlib.Path(base).resolve()
++    pins = PINS if pins is None else pins
++    out = {}
++    for name, pin in pins.items():
++        p = (pathlib.Path(mathlib_root).resolve()
++             if name == "mathlib" and mathlib_root else base / name)
++        out[name] = inspect_package(p, pin)
++    return out
++
++def passes(results):
++    return bool(results) and all(r.get("pin_match") and r.get("root_match")
++        and r.get("dirty_count") == 0 and r.get("cache_directory")
++        for r in results.values())
++
++def main(argv):
++    base = pathlib.Path(argv[1]).resolve()
++    results = inventory(base, argv[2] if len(argv) > 2 else None)
++    ok = passes(results)
++    print(json.dumps(dict(packages=results, source_inventory="PASS" if ok else "FAIL",
++        free_bytes=shutil.disk_usage(base).free, node=shutil.which("node"),
++        cache_authenticity="UNVERIFIED", acceptance="PENDING"), indent=2))
++    return 0 if ok else 1
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv))
+diff --git a/research/lg-001/supplement/replay_007f.sh b/research/lg-001/supplement/replay_007f.sh
+index c04da82..5f9d6cf 100644
+--- a/research/lg-001/supplement/replay_007f.sh
++++ b/research/lg-001/supplement/replay_007f.sh
+@@ -33,7 +33,7 @@ grep -Eq '^Lean \(version 4\.34\.1(,|\))' "$out/lean-version.txt"
+ cp "$mathlib/lake-manifest.json" "$out/mathlib-lock.json"
+ git -C "$mathlib" diff --exit-code HEAD -- lake-manifest.json lean-toolchain
+ # Check exact package identities separately from whether each package supplies oleans.
+-python3 -I -S -B -O "$src/supplement/preflight_007f.py" "$mathlib/.lake/packages" > "$out/dependency-preflight.json" || test "$?" = 1
++python3 -I -S -B -O "$src/supplement/preflight_007f.py" "$mathlib/.lake/packages" "$mathlib" > "$out/dependency-preflight.json" || test "$?" = 1
+ python3 -I -S -B -O - "$mathlib" "$out" <<'PY'
+ import pathlib,json,sys,subprocess
+ mathlib,out=map(pathlib.Path,sys.argv[1:])
+diff --git a/research/lg-001/supplement/test_preflight_007f.py b/research/lg-001/supplement/test_preflight_007f.py
+new file mode 100644
+index 0000000..ee777eb
+--- /dev/null
++++ b/research/lg-001/supplement/test_preflight_007f.py
+@@ -0,0 +1,41 @@
++import pathlib, subprocess, sys, tempfile, unittest
++sys.path.insert(0, str(pathlib.Path(__file__).parent))
++import preflight_007f as pf
++
++def mk(p, cache=True):
++    p.mkdir(parents=True)
++    for a in (["init","-q"],["config","user.email","t@t"],["config","user.name","t"]):
++        subprocess.check_call(["git","-C",str(p),*a])
++    (p/"f").write_text("x")
++    for a in (["add","."],["commit","-qm","c"]):
++        subprocess.check_call(["git","-C",str(p),*a])
++    if cache: (p/".lake/build/lib/lean").mkdir(parents=True)
++    # .lake is untracked: ignore it so the checkout stays clean
++    (p/".git/info/exclude").write_text(".lake\n")
++    return subprocess.check_output(["git","-C",str(p),"rev-parse","HEAD"],text=True).strip()
++
++class T(unittest.TestCase):
++    def setUp(self):
++        self.d = pathlib.Path(tempfile.mkdtemp())
++    def test_mathlib_at_project_root_passes_only_with_root_arg(self):
++        pk = self.d/"packages"; pk.mkdir()
++        pins = {"mathlib": mk(self.d/"root", True), "aesop": mk(pk/"aesop", True)}
++        pins2 = dict(pins)
++        r_old = pf.inventory(pk, None, pins2)           # old behaviour: looks in packages/mathlib
++        self.assertIn("error", r_old["mathlib"]); self.assertFalse(pf.passes(r_old))
++        r_new = pf.inventory(pk, self.d/"root", pins2)  # fixed behaviour
++        self.assertTrue(pf.passes(r_new))
++    def test_wrong_pin_still_fails(self):
++        pk = self.d/"packages"; pk.mkdir()
++        mk(self.d/"root"); mk(pk/"aesop")
++        r = pf.inventory(pk, self.d/"root", {"mathlib": "0"*40, "aesop": "0"*40})
++        self.assertFalse(pf.passes(r))
++    def test_dirty_checkout_fails(self):
++        pk = self.d/"packages"; pk.mkdir()
++        h = mk(self.d/"root"); (self.d/"root"/"extra").write_text("y")
++        self.assertFalse(pf.passes(pf.inventory(pk, self.d/"root", {"mathlib": h})))
++    def test_missing_cache_fails(self):
++        pk = self.d/"packages"; pk.mkdir()
++        h = mk(self.d/"root", cache=False)
++        self.assertFalse(pf.passes(pf.inventory(pk, self.d/"root", {"mathlib": h})))
++if __name__ == "__main__": unittest.main()
+-- 
+2.43.0
+

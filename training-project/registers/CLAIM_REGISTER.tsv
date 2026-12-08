@@ -1,0 +1,3 @@
+id	statement	page	class	lean_declaration	assumptions	equivalence_verdict	evidence	outstanding
+S-01	2*(1+...+n)=n(n+1), n natural	-	formalized	lean/SumFirstN.lean:11 SumFirstN.two_mul_sumTo	none added; n : Nat (n=0 gives 0=0)	EQUIVALENT (author only; referees NOT_RUN)	evidence/sealed/lean-nonpinned.out; independent check 501 cases	referee verdicts
+S-02	1+...+n=n(n+1)/2	-	formalized	lean/SumFirstN.lean:21 SumFirstN.sumTo_eq_div	Nat division: exact because n(n+1) is even (derived from S-01)	EQUIVALENT (author only)	evidence/sealed/lean-nonpinned.out	referee verdicts

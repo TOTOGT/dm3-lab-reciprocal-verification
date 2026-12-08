@@ -1,0 +1,2 @@
+'A.x' depends on axioms: [propext, sorryAx]
+'A.y' does not depend on any axioms

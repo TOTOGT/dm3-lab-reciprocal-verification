@@ -1,0 +1,24 @@
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.021s
+
+OK
+manifest entries: 2
+VERIFY OK
+MODIFIED x.txt
+VERIFY FAIL
+Deterministic recursive evidence manifest.  build DIR MANIFEST [--exclude GLOB]... ; verify DIR MANIFEST [--exclude GLOB]...
+Manifest lines: sha256<TAB>size<TAB>relative/path  (sorted by path, '/' separators). The manifest file itself is always excluded.
+Exit 0 ok; 1 verification failed (modified/missing/unexpected); 2 usage/refused (symlink, unreadable).
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.023s
+
+OK
+manifest entries: 2
+VERIFY OK
+MODIFIED x.txt
+VERIFY FAIL
+Deterministic recursive evidence manifest.  build DIR MANIFEST [--exclude GLOB]... ; verify DIR MANIFEST [--exclude GLOB]...
+Manifest lines: sha256<TAB>size<TAB>relative/path  (sorted by path, '/' separators). The manifest file itself is always excluded.
+Exit 0 ok; 1 verification failed (modified/missing/unexpected); 2 usage/refused (symlink, unreadable).

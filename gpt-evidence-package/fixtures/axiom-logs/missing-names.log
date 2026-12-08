@@ -1,0 +1,1 @@
+'A.x' depends on axioms: [propext, Quot.sound]

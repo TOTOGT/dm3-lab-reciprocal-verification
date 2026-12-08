@@ -1,0 +1,26 @@
+# Dan's side: independent audit of the LG formalization, v0.1 (8 Dec 2026, PROVISIONAL)
+
+Target: Dan Hawkley's RLT-LG-001 work on "Strict reciprocity for Schubert varieties in the Lagrangian Grassmannian" (Grandpa Rick and Clio Vega, 14-page draft shared by Robin Langer, December 2026; per Dan's repo the PDF has sha256 2ec9ae9f54f009007aea4925caa1f3083118b80e506170ec42fc03e6e56464ed and is not redistributed).
+Inspected: thinkthoughts/rlt at ef4a99aa58a9c7a94dca1befa6a72db6a81031de (research/lg-001) and thinkthoughts/DM3-lab branch rlt-cert-001-publication at b6e4046e6563e25fb44ee955a81ea63162350fe0 (research/RLT-CERT-001), cloned on Pablo's Mac. Labels: CHECKED = I executed it; READ = read only; NOT DONE.
+
+## 1. Reproduction of Dan's reported figures
+| Reported | Result | Label |
+|---|---|---|
+| 755 finite check instances (375 + 380) | verify.js: 70+35+80+126+64 = 375 PASS; supplement/boundary.js: 91+77+2+15+115+16+64 = 380 PASS; both match the committed evidence JSON. Both scripts read first: pure computation, no I/O. Node 22 | CHECKED |
+| 25 sealed evidence files | `sha256sum -c SHA256SUMS`: 25/25 OK. Byte integrity only, not authenticity | CHECKED |
+| 149 public / 373 environment declarations, only standard axioms | Re-parsed the sealed logs with the corrected R10 gate parser (my own implementation of the policy, independent of his validator): Audit007C.log has 149 unique canonical reports, 40 axiom-free, 13 {propext,Quot.sound}, 4 {propext}, 92 all three, 0 non-standard; Audit007D census has 373 records, 373 unique names, per-module counts match (Peeling 50, ShiftedWindow 94, TwoValue 35, Correspondence 35, Recursion 51, PartitionLists 40, StatementCoverage 37, IdealRows 31), 0 non-standard. This verifies the sealed logs only; I did not generate them | CHECKED (logs) / NOT DONE (Lean run) |
+| 8 Lean modules, 78 theorems | 11 Lean files scanned: no sorry, axiom, native_decide, unsafe, admit or opaque; 68 baseline + 10 supplementary theorem/lemma declarations | CHECKED (static) |
+| Lean compilation, kernel acceptance | Not reproduced. Needs Lean 4.34.1 and Mathlib d13f23b7 (about 8 GB); not available in this sandbox | NOT DONE |
+
+## 2. Findings (LG-n), each separate from the PR #42 ledger
+| ID | Finding | Evidence | Class |
+|---|---|---|---|
+| LG-1 | The published verifier regression suite does not pass on the published tree: test_replay_checks.py runs 16 tests, 14 pass, 2 fail (test_valid_preflight, test_coordinated_committed_source_manifest_change) with "BLOB MANIFEST FAIL: lean/Correspondence.lean". Reproduced on Python 3.13 (cloud, no .git) and Python 3.10 on the Mac clone with full history | verification-manifest.json pins candidate 8be1a3d79… and blob SHA-1s for 7 Lean files; 5 of them (ShiftedWindow, Peeling, Correspondence, PartitionLists, Recursion) differ in the published tree. Those 5 equal the blobs of candidate 176e91e6a9… recorded in the sealed fresh/source-manifest.json (hash comparison CHECKED). RESEARCH-STATUS.md still names 8be1a3d as the frozen baseline and lists the 16 tests as "execution pending"; REVIEWER-GUIDE.md and the sealed evidence use 176e91e | defect (stale pin / documentation inconsistency; not a mathematical error). Fix: update the manifest and tests to 176e91e or state both baselines explicitly |
+| LG-2 | The sealed fresh/dependency-preflight.json records source_inventory "FAIL", cache_authenticity "UNVERIFIED", and an error for the Mathlib package entry; only 8 package entries show pin_match true. The prose claim "nine dependency source identities matched" rests on a later parent-checkout validation that is not among the 25 sealed files. REPLAY-007F-4.md acknowledges the diagnostic flaw and that the cache is not a from-source Mathlib rebuild | READ of the sealed JSON | evidence gap (claim stronger than the sealed record) |
+| LG-3 | RESEARCH-STATUS.md says "No observed Lean compilation or kernel acceptance" and "16 tests, execution pending"; the later REVIEWER-GUIDE and sealed evidence report a fresh compile and audit. Status documents contradict each other on the current state | READ | documentation |
+| LG-4 | Dan's own scope statements (READ): the geometric identification (Theorem 1.1(a)-(c)), Proposition 4.3 and Theorem 1.4 are NOT formalized and not claimed; finite agreement with the paper's Table 1 is consistency evidence, not proof; all results are operator-reported from one VPS; acceptance PENDING. We agree with the scope as written | READ | scope boundary (CERT-05 not met by design) |
+| LG-5 | The wrapped sealed evidence is hash-consistent but its provenance is Dan's VPS; we cannot establish authenticity without our own replay | READ | trust boundary |
+Not examined: statement fidelity against the paper (no PDF), correctness of verify.js against the paper's Table 1 values beyond internal consistency, the 16-test suite's design beyond the two failures, the rlt/compare_axioms.py and probe scripts (the latter cannot run as shipped, see PR #42 ledger B-6).
+
+## 3. Needed to continue
+The 14-page draft (sha256 above) from you or Robin; then CERT-04 statement fidelity against the paper (Lemmas 2.1, 4.1, 4.2, Table 1) can start. A machine with Lean 4.34.1 + Mathlib d13f23b (about 8 GB free) is needed for any independent kernel replay.

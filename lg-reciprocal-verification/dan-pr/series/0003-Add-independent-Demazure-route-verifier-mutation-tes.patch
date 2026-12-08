@@ -1,0 +1,462 @@
+From 6751861c3d2477e17779fad4f47d7a952af75bf2 Mon Sep 17 00:00:00 2001
+From: dm3-lab <sluhcdf@gmail.com>
+Date: Tue, 8 Dec 2026 16:17:12 +0000
+Subject: [PATCH 3/4] Add independent Demazure-route verifier, mutation tests
+ and strict axiom-log comparison
+
+research/lg-001/independent/: BFS over W/W_P + monomial Demazure operators + exact interpolation reproduce the paper's displayed identities for m<=4 (1,230 + 469 checks); 9 checker tests incl. 4 mutations; compare_axiom_logs.py (9 tests). Finite evidence, not proof; shares the paper's input (G1).
+
+sluhcdf@gmail.com + Sonnet 5.5
+---
+ research/lg-001/independent/README.md         |  28 +++
+ .../lg-001/independent/compare_axiom_logs.py  |  42 +++++
+ research/lg-001/independent/indep_check.py    | 174 ++++++++++++++++++
+ research/lg-001/independent/indep_check2.py   |  64 +++++++
+ research/lg-001/independent/run_all.sh        |  12 ++
+ research/lg-001/independent/test_checker.py   |  45 +++++
+ research/lg-001/independent/test_compare.py   |  26 +++
+ 7 files changed, 391 insertions(+)
+ create mode 100644 research/lg-001/independent/README.md
+ create mode 100644 research/lg-001/independent/compare_axiom_logs.py
+ create mode 100644 research/lg-001/independent/indep_check.py
+ create mode 100644 research/lg-001/independent/indep_check2.py
+ create mode 100755 research/lg-001/independent/run_all.sh
+ create mode 100644 research/lg-001/independent/test_checker.py
+ create mode 100644 research/lg-001/independent/test_compare.py
+
+diff --git a/research/lg-001/independent/README.md b/research/lg-001/independent/README.md
+new file mode 100644
+index 0000000..711a8af
+--- /dev/null
++++ b/research/lg-001/independent/README.md
+@@ -0,0 +1,28 @@
++# independent/: Demazure-route verifier for the LG paper's displayed identities
++
++Purpose: a second, independent route for checking the combinatorial and Hilbert-polynomial claims of "Strict reciprocity for Schubert varieties in the Lagrangian Grassmannian", reusable for any paper whose claims can be re-derived by an independent algorithm. It is deliberately independent of the Lean modules and of Dan's JS/Python replay scripts.
++
++## Contents
++| File | What it does |
++|---|---|
++| indep_check.py | Demazure route. BFS over W/W_P gives w_k (minimal coset representative, reduced word); the monomial Demazure operator gives H_k(j)=D_w(e^{j omega})(1) for j=0..|k|+3; Lagrange interpolation (exact Fractions) gives the polynomial; polynomiality is itself checked on 3 extra points. Checks Theorem 1.1(a),(b), 1.4, 1.5 (i)-(iii), Cor 1.6, Lemma 2.1(a), Prop 4.3 at integer and half-integer x, Table 1 (all 7 rows x 10 columns), the m=2 example, s3/s4 of Remark 5.1. Brute-force strict/weak map counters are written without reference to the paper's formulas. 1,230 checks |
++| indep_check2.py | Lemma 4.1 on every up-set theta=D(k)\D(rho) (including the diagonal-predecessor clause), formula (4.2) with c_rho=(-1)^(|theta|-1)V(theta), Remark 4.4 example coefficients, Remark 6.5, two negative controls. 469 checks |
++| test_checker.py | 9 unit tests: 5 positive, 4 mutation tests (parity-free count, wrong half-value, wrong window, reversed reduced word). Each mutation must be DETECTED |
++| compare_axiom_logs.py, test_compare.py | strict comparison of two sets of `#print axioms` reports or census TSVs (exits 1 on any difference, duplicate, empty input or non-standard axiom); 9 unit tests |
++
++
++
++## Run
++bash run_all.sh /path/to/NEW/scratch/dir   (about 30 s, Python 3 standard library only; output directory must not exist and should be outside the checkout)
++
++## Parameter ranges (m = rank of LG(m,2m); all strict partitions k with parts <= m)
++- m=1..4 for everything. The paper's own computer checks go to m<=5 (Thm 1.1(b), 1.3) and m<=4 (Thm 1.5); m=5 is NOT covered here.
++- Thm 1.1(a): j=0..6/5/4/3 for m=1/2/3/4 (restricted to j<=2 when |k|>9). Thm 1.1(b): j=1..6/5/4/3.
++- Thm 1.4: zero set and monotonicity for j up to W+8. Thm 1.5: a=1..5. Cor 1.6: M=2m+1..2m+7 (odd).
++- Prop 4.3 at x in {1/2, 3/2, 5/2, 1, 2, 3, -1/2, -3}. (4.2) for j=0..3. Lemma 4.1 on every up-set.
++
++## What this is evidence for, and what it is not
++- Finite, exact (rational arithmetic), computed. It supports the paper's displayed identities for m<=4. It does not prove any of them for all m, k or j.
++- It uses the Demazure character formula (G1) to define H_k, which is also the paper's input. It therefore does not test (G1), nor Littelmann's LS formula, and it cannot detect an error in how X_k, O(1) and chi are matched to D_w(e^{j omega}).
++- Two negative controls and four mutation tests show the checker can fail; they do not prove it has no blind spots. Known blind spots: m>=5, Theorem 1.3 (type B), statements about OG, anything about complex x other than the listed values.
++- Agreement across independent routes is not mathematical proof (RV policy: two-model agreement is not a proof).
+diff --git a/research/lg-001/independent/compare_axiom_logs.py b/research/lg-001/independent/compare_axiom_logs.py
+new file mode 100644
+index 0000000..5e937a3
+--- /dev/null
++++ b/research/lg-001/independent/compare_axiom_logs.py
+@@ -0,0 +1,42 @@
++#!/usr/bin/env python3
++"""Compare two Lean `#print axioms` logs (public reports) or two census TSVs
++(LG007D format: tag<TAB>module<TAB>name<TAB>axioms). Strict: exits 1 on any name
++or axiom-set difference, on any non-standard axiom, on duplicate names, or on an
++empty input. Usage: compare_axiom_logs.py reports A B | census A B"""
++import re, sys
++ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
++def parse_reports(text):
++    out = {}
++    for m in re.finditer(r"^'([^']+)' (?:depends on axioms: \[([^\]\n]*)\]|does not depend on any axioms)[ \t\r]*$", text, re.M):
++        if m.group(1) in out: raise ValueError("duplicate report: " + m.group(1))
++        out[m.group(1)] = frozenset(x.strip() for x in (m.group(2) or "").split(",") if x.strip())
++    return out
++def parse_census(text):
++    out = {}
++    for ln in text.splitlines():
++        p = ln.split("\t")
++        if len(p) >= 3 and p[0].startswith("LG007D"):
++            if p[2] in out: raise ValueError("duplicate record: " + p[2])
++            out[p[2]] = frozenset(x for x in (p[3].split(",") if len(p) > 3 else []) if x)
++    return out
++def compare(a, b):
++    errs = []
++    if not a or not b: errs.append("EMPTY INPUT")
++    if set(a) != set(b): errs.append("NAME SET DIFFERS: only A=%d only B=%d" % (len(set(a)-set(b)), len(set(b)-set(a))))
++    for k in sorted(set(a) & set(b)):
++        if a[k] != b[k]: errs.append("AXIOMS DIFFER %s: %s vs %s" % (k, sorted(a[k]), sorted(b[k])))
++    for tag, d in (("A", a), ("B", b)):
++        for k, v in d.items():
++            if not v <= ALLOWED: errs.append("NON-STANDARD AXIOM (%s) %s: %s" % (tag, k, sorted(v - ALLOWED)))
++    return errs
++if __name__ == "__main__":
++    mode, fa, fb = sys.argv[1:4]
++    f = parse_reports if mode == "reports" else parse_census
++    try:
++        a, b = f(open(fa).read()), f(open(fb).read())
++        errs = compare(a, b)
++    except ValueError as exc:
++        print("FAIL", exc); sys.exit(1)
++    print("A=%d B=%d" % (len(a), len(b)), "FAIL" if errs else "MATCH")
++    for e in errs[:20]: print(" ", e)
++    sys.exit(1 if errs else 0)
+diff --git a/research/lg-001/independent/indep_check.py b/research/lg-001/independent/indep_check.py
+new file mode 100644
+index 0000000..66211de
+--- /dev/null
++++ b/research/lg-001/independent/indep_check.py
+@@ -0,0 +1,174 @@
++#!/usr/bin/env python3
++"""Independent check of the manuscript's stated results for LG(m,2m), m<=4.
++Route: Hilbert polynomials from the Demazure character formula (G1) computed
++by BFS over W/W_P and the monomial Demazure operator. This does NOT use the
++paper's counting formula, Dan's Lean modules, or Dan's JS/Python scripts."""
++import itertools, sys, json
++from fractions import Fraction as Fr
++from collections import Counter, deque
++from functools import lru_cache
++
++def sref(i,m,mu):  # action of s_i on weight mu (tuple of m ints)
++    mu=list(mu)
++    if i<m-1: mu[i],mu[i+1]=mu[i+1],mu[i]
++    else: mu[m-1]=-mu[m-1]
++    return tuple(mu)
++def alpha(i,m):
++    a=[0]*m
++    if i<m-1: a[i]=1;a[i+1]=-1
++    else: a[m-1]=2
++    return tuple(a)
++def pair(mu,i,m): # <mu, alpha_i^vee>
++    return mu[i]-mu[i+1] if i<m-1 else mu[m-1]
++def D(i,m,f):
++    out=Counter(); al=alpha(i,m)
++    for mu,c in f.items():
++        n=pair(mu,i,m)
++        if n>=0:
++            for k in range(n+1):
++                out[tuple(x-k*y for x,y in zip(mu,al))]+=c
++        elif n<=-2:
++            for k in range(1,-n):
++                out[tuple(x+k*y for x,y in zip(mu,al))]-=c
++    return Counter({k:v for k,v in out.items() if v})
++def kappa_of(mu): # kappa(mu)={m-i+1: mu_i=-1}, 1-indexed i
++    m=len(mu); return tuple(sorted((m-i for i in range(m) if mu[i]==-1),reverse=True))
++def words(m):
++    om=tuple([1]*m); seen={om:[]}; q=deque([om])
++    while q:
++        u=q.popleft()
++        for i in range(m):
++            v=sref(i,m,u)
++            if v not in seen: seen[v]=seen[u]+[i]; q.append(v)
++    return {kappa_of(mu):w for mu,w in seen.items()}  # w = order of application
++def H_values(m,kap,w,jmax):
++    vals=[]
++    for j in range(jmax+1):
++        f=Counter({tuple([j]*m):1})
++        for i in w: f=D(i,m,f)
++        vals.append(sum(f.values()))
++    return vals
++def interp(vals,deg):
++    pts=list(range(deg+1))
++    def P(x):
++        x=Fr(x); s=Fr(0)
++        for a in pts:
++            t=Fr(vals[a])
++            for b in pts:
++                if b!=a: t*=(x-b)/Fr(a-b)
++            s+=t
++        return s
++    return P
++# --- combinatorics (brute force) ---
++def diagram(kap): return [(a,b) for a in range(len(kap)) for b in range(a,a+kap[a])]
++def leq(x,y): return x[0]<=y[0] and x[1]<=y[1]
++def count_maps(kap,lo,hi,strict,even_diag):
++    boxes=sorted(diagram(kap)) # row-major is a linear extension
++    asg={}
++    def rec(k):
++        if k==len(boxes): return 1
++        x=boxes[k]; tot=0
++        for v in range(lo,hi+1):
++            if even_diag and x[0]==x[1] and v%2: continue
++            ok=True
++            for y,fy in asg.items():
++                if leq(y,x) and y!=x:
++                    if (fy<v if strict else fy<=v)==False: ok=False;break
++            if ok:
++                asg[x]=v; tot+=rec(k+1); del asg[x]
++        return tot
++    return rec(0)
++def N(kap,j): return count_maps(kap,1,2*j-1,True,True) if kap else 1
++def F(kap,Nn): return count_maps(kap,0,Nn,False,True) if kap else 1
++def rr(kap): return max((kap[i]+2*i for i in range(len(kap))),default=0)  # 0-based i: kappa_{i+1}+2(i+1)-2
++def strict_parts(m):
++    out=[()]
++    for k in range(1,m+1):
++        for c in itertools.combinations(range(m,0,-1),k): out.append(tuple(c))
++    return out
++def V(P,Dset):
++    P=list(P); 
++    if not P: return 1
++    tot=0
++    for f in itertools.product((0,1),repeat=len(P)):
++        g=dict(zip(P,f)); ok=all(g[d]==0 for d in Dset)
++        if ok:
++            for x in P:
++                for y in P:
++                    if x!=y and leq(x,y) and not g[x]<g[y]: ok=False
++        tot+=ok
++    return tot
++def subparts(kap):
++    S=set(diagram(kap)); return [r for r in strict_parts(max(kap)) if set(diagram(r))<=S] if kap else [()]
++res={"checks":[], "fail":[]}
++def chk(name,cond,detail=""):
++    res["checks"].append(name)
++    if not cond: res["fail"].append((name,detail)); print("FAIL",name,detail)
++if __name__=="__main__":
++    for m in (1,2,3,4):
++        W=words(m); parts=strict_parts(m)
++        Hv={}; Hp={}
++        for kap in parts:
++            d=sum(kap); vals=H_values(m,kap,W[kap],d+3); P=interp(vals,d)
++            chk(f"m{m} {kap} polynomial (extra pts)",all(P(j)==vals[j] for j in range(d+4)))
++            Hp[kap]=P
++        # sanity: word length = |kappa| (dim) 
++        for kap in parts: chk(f"m{m} {kap} len(word)=|kappa|",len(W[kap])==sum(kap))
++        jm={1:6,2:5,3:4,4:3}[m]
++        for kap in parts:
++            P=Hp[kap]; d=sum(kap)
++            if not kap: continue
++            for j in range(0,jm+1):
++                if sum(kap)<=9 or j<=2:
++                    chk(f"m{m} Thm1.1a {kap} j={j}",P(j)==F(kap,2*j))
++            for j in range(1,jm+1):
++                chk(f"m{m} Thm1.1b {kap} j={j}",P(-j)==(-1)**d*N(kap,j),(P(-j),(-1)**d*N(kap,j)))
++            r=rr(kap); Wd=-(-r//2)
++            s=lambda x:(-1)**d*P(-x)
++            chk(f"m{m} Thm1.4 {kap}",all(s(j)==0 for j in range(1,Wd+1)) and all(s(j)>0 for j in range(Wd+1,Wd+6)) and all(s(j)<=s(j+1) for j in range(1,Wd+8)))
++            # Thm 1.5
++            chk(f"m{m} Thm1.5 H(-1/2) {kap}",P(Fr(-1,2))==Fr(1,2**kap[0]))
++            kp=kap[1:]
++            for a in range(1,6):
++                v=P(-a-Fr(1,2)); zero=(len(kp)>0 and a<=-(-rr(kp)//2))
++                chk(f"m{m} Thm1.5i {kap} a={a}",(v==0)==zero,v)
++                if not zero:
++                    exp=(-1)**(d-kap[0]) if 2*a<=kap[0] else (-1)**d
++                    if 2*a==kap[0]: pass
++                    chk(f"m{m} Thm1.5ii {kap} a={a}",(v>0)==(exp>0) and v!=0,(v,exp)) if 2*a!=kap[0] else None
++                    Nk=N(kp,a)
++                    chk(f"m{m} Thm1.5iii {kap} a={a}",abs(v)>=Fr(Nk,2**kap[0]) and (2*a>kap[0] or abs(v)==Fr(Nk,2**kap[0])) and (2**kap[0]*v).denominator==1,(v,Nk))
++            if m>=1:
++                for M in range(2*m+1,2*m+8,2):
++                    v=(-1)**d*2**m*P(-Fr(M,2)); chk(f"m{m} Cor1.6 {kap} M={M}",v>0 and v.denominator==1,v)
++        # Lemma 2.1, 4.2 and Prop 4.3 (4.1 at integer & half-integer)
++        for kap in parts:
++            if not kap: continue
++            r=rr(kap)
++            for j in range(1,5):
++                chk(f"m{m} L2.1a {kap} j={j}",(N(kap,j)>0)==(j>=-(-r//2)+1))
++                chk(f"m{m} L2.1a mono {kap} j={j}",N(kap,j)<=N(kap,j+1))
++        for kap in parts:
++            d=sum(kap); P=Hp[kap]
++            subs=[r_ for r_ in subparts(kap) if r_!=kap]
++            for x in [Fr(1,2),Fr(3,2),Fr(5,2),1,2,3,Fr(-1,2),Fr(-3,1)]:
++                x=Fr(x)
++                lhs=(-1)**d*P(-(x+1))
++                rhs=(-1)**d*P(-x)+sum(V(sorted(set(diagram(kap))-set(diagram(rho))),[(c,c) for c in range(8) if (c,c) in set(diagram(kap))-set(diagram(rho))])*(-1)**sum(rho)*Hp[rho](-x) for rho in subs)
++                chk(f"m{m} Prop4.3 {kap} x={x}",lhs==rhs,(lhs,rhs))
++    # Table 1 (LG(3,6))
++    W=words(3); tab={(1,):[0,-1,-2,-3,-4],(2,):[0,1,4,9,16],(3,):[0,0,-3,-13,-34],(2,1):[0,0,-1,-5,-14],(3,1):[0,0,2,15,56],(3,2):[0,0,-1,-13,-70],(3,2,1):[0,0,0,1,14]}
++    half={(1,):["1/2","-1/2","-3/2","-5/2","-7/2"],(2,):["1/4","1/4","9/4","25/4","49/4"],(3,):["1/8","1/8","-7/8","-55/8","-175/8"],(2,1):["1/4","0","-1/4","-5/2","-35/4"],(3,1):["1/8","0","3/8","25/4","245/8"],(3,2):["1/8","0","-1/8","-17/4","-259/8"],(3,2,1):["1/8","0","0","1/8","35/8"]}
++    for kap,row in tab.items():
++        d=sum(kap); P=interp(H_values(3,kap,W[kap],d+3),d)
++        chk(f"Table1 ints {kap}",[P(-j) for j in range(1,6)]==row,[P(-j) for j in range(1,6)])
++        chk(f"Table1 halves {kap}",[P(-Fr(2*a+1,2)) for a in range(5)]==[Fr(x) for x in half[kap]],[str(P(-Fr(2*a+1,2))) for a in range(5)])
++    # Example 1.2 and intro polynomial (m=2)
++    W2=words(2); P=interp(H_values(2,(2,1),W2[(2,1)],6),3)
++    chk("Ex1.2 / intro H(j)=(j+1)(j+2)(2j+3)/6",all(P(j)==Fr((j+1)*(j+2)*(2*j+3),6) for j in range(-6,7)))
++    chk("Ex1.2 counts j=3,4 -> 1,5",(N((2,1),3),N((2,1),4))==(1,5) and N((2,1),1)==0 and N((2,1),2)==0)
++    # Remark 4.4 / 5.1 numbers
++    chk("Rem5.1 s3(3,2)=1,s4=13",(N((3,2),3),N((3,2),4))==(1,13))
++    boxes=lambda k,r_: sorted(set(diagram(k))-set(diagram(r_)))
++    print("checks run:",len(res["checks"]),"failed:",len(res["fail"]))
++    json.dump(res,open("indep_check_result.json","w"),indent=1,default=str)
+diff --git a/research/lg-001/independent/indep_check2.py b/research/lg-001/independent/indep_check2.py
+new file mode 100644
+index 0000000..16dc973
+--- /dev/null
++++ b/research/lg-001/independent/indep_check2.py
+@@ -0,0 +1,64 @@
++import itertools
++from fractions import Fraction as Fr
++from indep_check import *
++fails=[]; names=[]
++def chk2(n,c,d=""):
++    names.append(n)
++    if not c: fails.append((n,d)); print("FAIL",n,d)
++nchk=0
++# Lemma 4.1 on all up-sets of P_kappa (m<=4) incl. diagonal predecessor claim and V=2^i
++for m in (1,2,3,4):
++    parts=strict_parts(m)
++    for kap in parts:
++        Dg=diagram(kap); S=set(Dg)
++        for rho in subparts(kap):
++            th=sorted(S-set(diagram(rho))); T=set(th)
++            diag=[x for x in th if x[0]==x[1]]
++            v=V(th,diag)
++            three=any(leq(x,y) and x!=y and leq(y,z) and y!=z for x in th for y in th for z in th)
++            nonmin=[d for d in diag if any(leq(y,d) and y!=d for y in th)]
++            # claim: diagonal (c,c) nonminimal in theta iff c>0 and (c-1,c) in theta
++            for d in diag:
++                c=d[0]; pred = c>0 and (c-1,c) in T
++                chk2(f"L4.1 pred {kap} {rho} {d}",pred==(d in nonmin)); nchk+=1
++            iso=[x for x in th if x not in diag and not any((leq(x,y) or leq(y,x)) and x!=y for y in th)]
++            exp=0 if (three or nonmin) else 2**len(iso)
++            chk2(f"L4.1 {kap} {rho}",v==exp,(v,exp)); nchk+=1
++# Pieri coefficients: (4.2) with c_rho=(-1)^{|theta|-1}V(theta); and Rem 4.4 example (3,2)
++for m in (1,2,3,4):
++    W=words(m)
++    Hp={k:interp(H_values(m,k,W[k],sum(k)+3),sum(k)) for k in strict_parts(m)}
++    for kap in strict_parts(m):
++        if not kap: continue
++        S=set(diagram(kap))
++        for j in range(0,4):
++            lhs=Hp[kap](j)-Hp[kap](j-1)
++            rhs=0
++            for rho in subparts(kap):
++                if rho==kap: continue
++                th=sorted(S-set(diagram(rho))); dg=[x for x in th if x[0]==x[1]]
++                rhs+=(-1)**(len(th)-1)*V(th,dg)*Hp[rho](j)
++            chk2(f"(4.2) m{m} {kap} j={j}",lhs==rhs,(lhs,rhs)); nchk+=1
++    # Remark 6.5: H_k(-3/2)=2^{-k1} H_{k'}(-1), k1>=2
++    for kap in strict_parts(m):
++        if kap and kap[0]>=2:
++            kp=kap[1:]; lhs=Hp[kap](Fr(-3,2)); rhs=Fr(1,2**kap[0])*Hp[kp](-1) if kp else Fr(1,2**kap[0])*1
++            chk2(f"Rem6.5 {kap}",lhs==rhs,(lhs,rhs)); nchk+=1
++# Rem 4.4 explicit example
++S=set(diagram((3,2)))
++coef={}
++for rho in [(3,1),(2,1),(3,),(2,),(1,),()]:
++    th=sorted(S-set(diagram(rho))); dg=[x for x in th if x[0]==x[1]]
++    coef[rho]=(-1)**(len(th)-1)*V(th,dg)
++chk2("Rem4.4 example coefficients",coef=={(3,1):2,(2,1):-1,(3,):-1,(2,):1,(1,):0,():0},coef); nchk+=1
++print("Rem4.4 coefficients:",coef)
++# negative controls: the checker must be able to fail
++W=words(3); P=interp(H_values(3,(3,),W[(3,)],6),3)
++noparity=lambda kap,j: count_maps(kap,1,2*j-1,True,False)
++ctrl1 = all(P(-j)==(-1)**3*noparity((3,),j) for j in range(1,5))
++ctrl2 = P(Fr(-1,2))==Fr(1,4)
++ctrl3 = V([(0,0),(0,1),(1,1)],[(0,0),(1,1)])==0  # nonminimal diagonal should give 0; wrong claim: nonzero
++print("negative controls (each should print False for 'would-pass-wrongly'):",ctrl1,ctrl2)
++chk2("control: parity-free count must NOT match",not ctrl1); chk2("control: wrong H(-1/2) must NOT match",not ctrl2)
++import json; json.dump({"checks":names,"fail":fails},open("indep_check2_result.json","w"),indent=1,default=str)
++print("extra checks:",len(names),"failed:",len(fails))
+diff --git a/research/lg-001/independent/run_all.sh b/research/lg-001/independent/run_all.sh
+new file mode 100755
+index 0000000..86a0c1d
+--- /dev/null
++++ b/research/lg-001/independent/run_all.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++# Independent Demazure-route verifier. Writes results next to the scripts' CWD (use a scratch dir).
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd -P)"
++out="${1:?New empty output directory required}"
++test ! -e "$out"; mkdir -p "$out"; cd "$out"
++export PYTHONPATH="$here"
++python3 -B "$here/indep_check.py"  | tee run1.txt
++python3 -B "$here/indep_check2.py" | tee run2.txt
++python3 -B -m unittest -v test_checker test_compare 2>&1 | tee tests.txt
++grep -q "failed: 0" run1.txt && grep -q "failed: 0" run2.txt && tail -n 3 tests.txt | grep -q "^OK"
++echo "INDEPENDENT VERIFIER: all executed checks passed (finite evidence only, not proof)"
+diff --git a/research/lg-001/independent/test_checker.py b/research/lg-001/independent/test_checker.py
+new file mode 100644
+index 0000000..6fab88c
+--- /dev/null
++++ b/research/lg-001/independent/test_checker.py
+@@ -0,0 +1,45 @@
++"""Regression tests for the independent checker. Run: python3 -m unittest -v test_checker
++Each mutation test proves the checker CAN fail (a verifier that cannot fail verifies nothing)."""
++import unittest
++from fractions import Fraction as Fr
++import indep_check as C
++
++class Core(unittest.TestCase):
++    def setUp(self):
++        self.W3 = C.words(3)
++    def H(self, m, kap, W):
++        d = sum(kap); return C.interp(C.H_values(m, kap, W[kap], d + 3), d)
++    def test_intro_example_LG24(self):
++        P = self.H(2, (2, 1), C.words(2))
++        for j in range(-6, 7): self.assertEqual(P(j), Fr((j+1)*(j+2)*(2*j+3), 6))
++    def test_word_length_is_dimension(self):
++        for kap, w in self.W3.items(): self.assertEqual(len(w), sum(kap))
++    def test_thm11b_small(self):
++        P = self.H(3, (3, 1), self.W3)
++        for j in range(1, 4): self.assertEqual(P(-j), (-1)**4 * C.N((3, 1), j))
++    def test_table1_row(self):
++        P = self.H(3, (3, 2), self.W3)
++        self.assertEqual([P(-j) for j in range(1, 6)], [0, 0, -1, -13, -70])
++        self.assertEqual([P(-Fr(2*a+1, 2)) for a in range(5)], [Fr(x) for x in ["1/8","0","-1/8","-17/4","-259/8"]])
++    def test_lemma41_V(self):
++        self.assertEqual(C.V([(0,0),(0,1),(1,1)], [(0,0),(1,1)]), 0)       # 3-chain
++        self.assertEqual(C.V([(1,2)], []), 2)                                # isolated off-diagonal box
++class Mutations(unittest.TestCase):
++    """Each deliberately wrong claim must be detected."""
++    def setUp(self): self.W3 = C.words(3)
++    def test_parity_free_count_is_rejected(self):
++        P = C.interp(C.H_values(3,(3,),self.W3[(3,)],6),3)
++        self.assertNotEqual([P(-j) for j in range(1,5)], [-C.count_maps((3,),1,2*j-1,True,False) for j in range(1,5)])
++    def test_wrong_half_value_is_rejected(self):
++        P = C.interp(C.H_values(3,(3,),self.W3[(3,)],6),3)
++        self.assertNotEqual(P(Fr(-1,2)), Fr(1,4))
++    def test_wrong_window_is_rejected(self):
++        P = C.interp(C.H_values(3,(3,2),self.W3[(3,2)],6),5)
++        s = lambda j: (-1)**5 * P(-j)
++        self.assertFalse(all(s(j) == 0 for j in range(1, 4)))   # true window is {1,2} not {1,2,3}
++    def test_wrong_reduced_word_is_rejected(self):
++        bad = list(self.W3[(3,2)])[::-1]
++        d = 5; vals = C.H_values(3,(3,2),bad,d+3)
++        P = C.interp(vals,d)
++        self.assertFalse(all(P(j)==vals[j] for j in range(d+4)) and [P(-j) for j in range(1,6)]==[0,0,-1,-13,-70])
++if __name__ == "__main__": unittest.main()
+diff --git a/research/lg-001/independent/test_compare.py b/research/lg-001/independent/test_compare.py
+new file mode 100644
+index 0000000..7584e70
+--- /dev/null
++++ b/research/lg-001/independent/test_compare.py
+@@ -0,0 +1,26 @@
++import unittest, compare_axiom_logs as c
++G = "'A.x' depends on axioms: [propext, Quot.sound]\n'A.y' does not depend on any axioms\n"
++class T(unittest.TestCase):
++    def test_match(self): self.assertEqual(c.compare(c.parse_reports(G), c.parse_reports(G)), [])
++    def test_axiom_difference(self):
++        h = G.replace("propext, Quot.sound", "propext")
++        self.assertTrue(c.compare(c.parse_reports(G), c.parse_reports(h)))
++    def test_missing_name(self):
++        self.assertTrue(c.compare(c.parse_reports(G), c.parse_reports(G.splitlines()[0])))
++    def test_nonstandard_axiom(self):
++        h = "'A.x' depends on axioms: [propext, sorryAx]\n'A.y' does not depend on any axioms\n"
++        self.assertTrue(any("NON-STANDARD" in e for e in c.compare(c.parse_reports(h), c.parse_reports(h))))
++    def test_axiom_free_not_last_line(self):  # the F-1 class of bug
++        self.assertEqual(len(c.parse_reports(G)), 2)
++    def test_empty_rejected(self): self.assertTrue(c.compare({}, {}))
++    def test_duplicate_rejected(self):
++        with self.assertRaises(ValueError): c.parse_reports(G + G)
++    def test_census(self):
++        t = "LG007D\tM\tA.x\tpropext\nLG007D\tM\tA.y\t\n"
++        self.assertEqual(len(c.parse_census(t)), 2); self.assertEqual(c.compare(c.parse_census(t), c.parse_census(t)), [])
++    def test_cli_duplicate_is_clean_fail(self):
++        import subprocess, sys, tempfile, os
++        d = tempfile.mkdtemp(); p = os.path.join(d, "dup.log"); open(p, "w").write(G + G)
++        r = subprocess.run([sys.executable, "-B", c.__file__, "reports", p, p], capture_output=True, text=True)
++        self.assertEqual(r.returncode, 1); self.assertIn("FAIL", r.stdout); self.assertNotIn("Traceback", r.stderr)
++if __name__ == "__main__": unittest.main()
+-- 
+2.43.0
+

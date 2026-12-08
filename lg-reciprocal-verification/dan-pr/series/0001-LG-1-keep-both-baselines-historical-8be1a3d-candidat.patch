@@ -1,0 +1,192 @@
+From d49ace2be9208d177322dc0eeacef035ddc2d74c Mon Sep 17 00:00:00 2001
+From: dm3-lab <sluhcdf@gmail.com>
+Date: Tue, 8 Dec 2026 16:17:11 +0000
+Subject: [PATCH 1/4] LG-1: keep both baselines (historical 8be1a3d, candidate
+ 176e91e); verify both against git history
+
+verification-manifest.json: candidate_commit/git_blob_sha1 now pin the repaired candidate 176e91e (the committed tree and the sealed evidence); the first frozen candidate 8be1a3d is preserved under historical_baseline with its original blobs. replay_checks.py: CANDIDATE=176e91e, HISTORICAL=8be1a3d; preflight fails closed if the historical entry is missing, the commit is unavailable (shallow clone), or any historical blob differs from git history. test_replay_checks.py: 5 new tests (21 total, 1 skips without history). Published tree before this change: 14/16 tests.
+
+sluhcdf@gmail.com + Sonnet 5.5
+---
+ research/lg-001/replay_checks.py           | 21 +++++++-
+ research/lg-001/test_replay_checks.py      | 58 ++++++++++++++++++++++
+ research/lg-001/verification-manifest.json | 27 +++++++---
+ 3 files changed, 99 insertions(+), 7 deletions(-)
+
+diff --git a/research/lg-001/replay_checks.py b/research/lg-001/replay_checks.py
+index f745216..eb79332 100644
+--- a/research/lg-001/replay_checks.py
++++ b/research/lg-001/replay_checks.py
+@@ -5,7 +5,8 @@ import re
+ import subprocess
+ import sys
+ 
+-CANDIDATE = "8be1a3d799b2ecbc8210fd5a1712e0406b8fcb74"
++CANDIDATE = "176e91e6a9bdfef516439966e49e882186cc7b49"   # repaired candidate: the tree and all current evidence
++HISTORICAL = "8be1a3d799b2ecbc8210fd5a1712e0406b8fcb74"  # historical baseline: kept for provenance, never rewritten
+ MATHLIB = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+ TOOLCHAIN = "leanprover/lean4:v4.34.1"
+ MODULES = ("TwoValue", "ShiftedWindow", "Peeling", "IdealRows",
+@@ -33,6 +34,23 @@ def destination(root, path):
+     require(out != root and root not in out.parents, "EVIDENCE INSIDE CHECKOUT")
+     return out
+ 
++def historical(root, src, m, paths):
++    """Both baselines are preserved: the manifest must carry the historical
++    baseline and its blobs must still match git history (provenance is not
++    rewritten to make the current candidate pass)."""
++    h = m.get("historical_baseline")
++    require(type(h) is dict and h.get("commit") == HISTORICAL
++            and h.get("role") == "historical" and HISTORICAL != CANDIDATE
++            and set(h.get("git_blob_sha1", {})) == paths, "HISTORICAL POLICY FAIL")
++    try:
++        git(root, "cat-file", "-e", HISTORICAL + "^{commit}")
++    except subprocess.CalledProcessError:
++        raise ValueError("HISTORICAL BASELINE UNAVAILABLE (shallow clone? git fetch --unshallow)")
++    for p in sorted(paths):
++        rel = (src / p).relative_to(root).as_posix()
++        require(git(root, "rev-parse", HISTORICAL + ":" + rel).decode().strip()
++                == h["git_blob_sha1"][p], "HISTORICAL BLOB FAIL: " + p)
++
+ def preflight(src, expected, path):
+     root = pathlib.Path(git(src, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+     require(bool(re.fullmatch("[0-9a-f]{40}", expected)), "EXPECTED FULL COMMIT REQUIRED")
+@@ -60,6 +78,7 @@ def preflight(src, expected, path):
+         require(file.read_bytes() == frozen, "FROZEN SOURCE FAIL: " + p)
+         require(git(root, "rev-parse", CANDIDATE + ":" + rel).decode().strip()
+                 == m["git_blob_sha1"][p], "BLOB MANIFEST FAIL: " + p)
++    historical(root, src, m, paths)
+     for mod, ns in zip(MODULES, namespaces):
+         code = (src / "lean" / (mod + ".lean")).read_text()
+         require(not re.search(r"\bsorry\b|\badmit\b|^\s*axiom\s", code, re.M),
+diff --git a/research/lg-001/test_replay_checks.py b/research/lg-001/test_replay_checks.py
+index 5123217..bd0c925 100644
+--- a/research/lg-001/test_replay_checks.py
++++ b/research/lg-001/test_replay_checks.py
+@@ -113,16 +113,25 @@ class Checks(unittest.TestCase):
+         shutil.copytree(SRC / "lean", src / "lean")
+         shutil.copyfile(SRC / "verify.js", src / "verify.js")
+         self.git(root, "add", ".")
++        self.git(root, "commit", "-qm", "historical fixture")
++        hist = self.git(root, "rev-parse", "HEAD")
++        (src / "NOTE").write_text("candidate")
++        self.git(root, "add", ".")
+         self.git(root, "commit", "-qm", "frozen fixture")
+         frozen = self.git(root, "rev-parse", "HEAD")
+         m = json.loads((SRC / "verification-manifest.json").read_text())
+         m["candidate_commit"] = frozen
++        m["historical_baseline"]["commit"] = hist
++        m["historical_baseline"]["git_blob_sha1"] = dict(m["git_blob_sha1"])
+         (src / "verification-manifest.json").write_text(json.dumps(m))
+         self.git(root, "add", ".")
+         self.git(root, "commit", "-qm", "fixture manifest")
+         old = c.CANDIDATE
+         c.CANDIDATE = frozen
+         self.addCleanup(setattr, c, "CANDIDATE", old)
++        oldh = c.HISTORICAL
++        c.HISTORICAL = hist
++        self.addCleanup(setattr, c, "HISTORICAL", oldh)
+         return root, src, self.git(root, "rev-parse", "HEAD")
+ 
+     def test_valid_preflight(self):
+@@ -153,5 +162,54 @@ class Checks(unittest.TestCase):
+         with self.assertRaisesRegex(ValueError, "FROZEN SOURCE FAIL"):
+             c.preflight(src, self.git(root, "rev-parse", "HEAD"), self.p / "out")
+ 
++    # --- LG-1: both baselines stay in the manifest and in history ---
++    def edit_manifest(self, root, src, fn):
++        m = json.loads((src / "verification-manifest.json").read_text())
++        fn(m)
++        (src / "verification-manifest.json").write_text(json.dumps(m))
++        self.git(root, "add", ".")
++        self.git(root, "commit", "-qm", "edit")
++        return self.git(root, "rev-parse", "HEAD")
++
++    def test_historical_blob_mismatch(self):
++        root, src, head = self.fixture()
++        head = self.edit_manifest(root, src, lambda m: m["historical_baseline"]["git_blob_sha1"].update({"lean/TwoValue.lean": "0" * 40}))
++        with self.assertRaisesRegex(ValueError, "HISTORICAL BLOB FAIL"):
++            c.preflight(src, head, self.p / "out")
++
++    def test_historical_commit_unavailable(self):
++        root, src, head = self.fixture()
++        c.HISTORICAL = "1" * 40
++        head = self.edit_manifest(root, src, lambda m: m["historical_baseline"].update({"commit": "1" * 40}))
++        with self.assertRaisesRegex(ValueError, "HISTORICAL BASELINE UNAVAILABLE"):
++            c.preflight(src, head, self.p / "out")
++
++    def test_historical_removed_from_manifest(self):
++        root, src, head = self.fixture()
++        head = self.edit_manifest(root, src, lambda m: m.pop("historical_baseline"))
++        with self.assertRaisesRegex(ValueError, "HISTORICAL POLICY FAIL"):
++            c.preflight(src, head, self.p / "out")
++
++    def test_candidate_may_not_equal_historical(self):
++        root, src, head = self.fixture()
++        c.HISTORICAL = c.CANDIDATE
++        head = self.edit_manifest(root, src, lambda m: m["historical_baseline"].update({"commit": c.CANDIDATE}))
++        with self.assertRaisesRegex(ValueError, "HISTORICAL POLICY FAIL"):
++            c.preflight(src, head, self.p / "out")
++
++    def test_real_manifest_matches_real_history(self):
++        try:
++            root = pathlib.Path(self.git(SRC, "rev-parse", "--show-toplevel"))
++            self.git(root, "cat-file", "-e", c.HISTORICAL + "^{commit}")
++        except (subprocess.CalledProcessError, OSError):
++            self.skipTest("history unavailable (no git or shallow clone)")
++        m = json.loads((SRC / "verification-manifest.json").read_text())
++        for p, blob in m["historical_baseline"]["git_blob_sha1"].items():
++            rel = (SRC / p).relative_to(root).as_posix()
++            self.assertEqual(self.git(root, "rev-parse", c.HISTORICAL + ":" + rel), blob)
++        for p, blob in m["git_blob_sha1"].items():
++            rel = (SRC / p).relative_to(root).as_posix()
++            self.assertEqual(self.git(root, "rev-parse", c.CANDIDATE + ":" + rel), blob)
++
+ if __name__ == "__main__":
+     unittest.main(verbosity=2)
+diff --git a/research/lg-001/verification-manifest.json b/research/lg-001/verification-manifest.json
+index 9fb5838..096db5f 100644
+--- a/research/lg-001/verification-manifest.json
++++ b/research/lg-001/verification-manifest.json
+@@ -1,17 +1,32 @@
+ {
+   "schema": 2,
+-  "candidate_commit": "8be1a3d799b2ecbc8210fd5a1712e0406b8fcb74",
++  "candidate_commit": "176e91e6a9bdfef516439966e49e882186cc7b49",
+   "mathlib_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+   "lean_toolchain": "leanprover/lean4:v4.34.1",
+   "git_blob_sha1": {
+     "verify.js": "cff89dccf067a54ef7f9e8ae0842e1cf6f1d7cf7",
+     "lean/TwoValue.lean": "ad0dc1bdeaef8a01e53cf58db4d00b34a2aa220b",
+-    "lean/ShiftedWindow.lean": "e6e13aa614225dfc150a58dafc6dd6915948a83f",
+-    "lean/Peeling.lean": "7c6eff0c11db747240213cc82d52d0490058cde0",
++    "lean/ShiftedWindow.lean": "417ccd0ac1277469aa328534e22e91cc658112dd",
++    "lean/Peeling.lean": "f41cd513e6c10b3bf1ae411b5ade662177f83732",
+     "lean/IdealRows.lean": "6bcbd6abeaff096ce96952df36f0938700691927",
+-    "lean/Correspondence.lean": "7810dc145c8ed2073401388e53c12e7deb48a472",
+-    "lean/PartitionLists.lean": "3118f19362f406f6555a90b27ec9873b87455b61",
+-    "lean/Recursion.lean": "efb7042fe920852b8ba801adad70c51835a18e84"
++    "lean/Correspondence.lean": "0f9f0a60e886120eaa2e670e01f31f0b880b995a",
++    "lean/PartitionLists.lean": "3d640d01f3fb8f09cb91708c49f27d5988f51bfc",
++    "lean/Recursion.lean": "954c1eb4bde93ef0058065a1ba421d1d999b44d7"
++  },
++  "historical_baseline": {
++    "commit": "8be1a3d799b2ecbc8210fd5a1712e0406b8fcb74",
++    "role": "historical",
++    "note": "Frozen first candidate. Superseded by candidate_commit for current evidence (FIDELITY-007E: this baseline did not fully elaborate). Retained unchanged for provenance; never rewritten.",
++    "git_blob_sha1": {
++      "verify.js": "cff89dccf067a54ef7f9e8ae0842e1cf6f1d7cf7",
++      "lean/TwoValue.lean": "ad0dc1bdeaef8a01e53cf58db4d00b34a2aa220b",
++      "lean/ShiftedWindow.lean": "e6e13aa614225dfc150a58dafc6dd6915948a83f",
++      "lean/Peeling.lean": "7c6eff0c11db747240213cc82d52d0490058cde0",
++      "lean/IdealRows.lean": "6bcbd6abeaff096ce96952df36f0938700691927",
++      "lean/Correspondence.lean": "7810dc145c8ed2073401388e53c12e7deb48a472",
++      "lean/PartitionLists.lean": "3118f19362f406f6555a90b27ec9873b87455b61",
++      "lean/Recursion.lean": "efb7042fe920852b8ba801adad70c51835a18e84"
++    }
+   },
+   "modules": [
+     "TwoValue",
+-- 
+2.43.0
+

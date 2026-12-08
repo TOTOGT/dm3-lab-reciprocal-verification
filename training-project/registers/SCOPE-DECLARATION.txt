@@ -1,0 +1,5 @@
+date: 2026-12-08
+statements_in_scope:
+S-01: 2*(1+2+...+n) = n*(n+1) for all natural n (Lean: SumFirstN.two_mul_sumTo)
+S-02: 1+2+...+n = n*(n+1)/2 (natural division; Lean: SumFirstN.sumTo_eq_div)
+out_of_scope: anything about real or negative n

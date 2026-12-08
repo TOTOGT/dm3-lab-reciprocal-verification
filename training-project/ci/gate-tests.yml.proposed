@@ -1,0 +1,23 @@
+# PROPOSED, NOT RUN. Fail-closed CI for the training project (training project has no pinned replay).
+name: training-gates
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4   # pin to a commit SHA before use
+      - run: python3 -I -S -B tools/check_project.py .
+      - run: |
+          python3 -I -S -B run_tests.py
+          python3 -I -S -B -O run_tests.py
+      - run: python3 -I -S -B tools/evidence_manifest.py verify evidence/sealed evidence/SHA256MANIFEST.tsv
+      - name: Lean (install elan first; not pinned here)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.32.0
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean lean/SumFirstN.lean | tee lean.out
+          test "$(grep -c 'depends on axioms' lean.out)" = 2
+          ! grep -q sorryAx lean.out
+          ! lean lean/NegativeControl.lean    # the negative control MUST fail

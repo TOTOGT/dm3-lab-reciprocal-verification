@@ -1,0 +1,3 @@
+'SumFirstN.two_mul_sumTo' depends on axioms: [propext, Quot.sound]
+'SumFirstN.sumTo_eq_div' depends on axioms: [propext, Quot.sound]
+rc=0

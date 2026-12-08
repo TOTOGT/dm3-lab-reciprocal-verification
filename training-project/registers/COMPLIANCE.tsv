@@ -1,0 +1,11 @@
+requirement_id	project	status	evidence_class	evidence_path	evidence_sha256	reviewer	date	note
+RV-004-M3	sum-first-n	PASS	CHECKED	registers/SCOPE-DECLARATION.txt	66c7f2022b97d07be5cbd08449cc4d91858600105bb39a3d50ff754851f8465d	author-only	2026-12-08	self (author) - needs independent review
+RV-006-M1	sum-first-n	PASS	CHECKED	evidence/sealed/project-tests.out	5252c3552dac7610c5645fb341448481523d209cdafda77a1336199cc7638c3e	author-only	2026-12-08	starter checker + tests, with and without -O
+RV-006-M2	sum-first-n	PASS	CHECKED	evidence/sealed/project-tests.out	5252c3552dac7610c5645fb341448481523d209cdafda77a1336199cc7638c3e	author-only	2026-12-08	no bare assert in project code; tests pass with and without -O
+RV-007-M1	sum-first-n	PASS	CHECKED	registers/CLAIM_REGISTER.tsv	96b864a38745fd4c92dba12aa74622960937ef2b6490ec870874770ffee4c323	author-only	2026-12-08	2 statements, 2 rows
+RV-020-M1	sum-first-n	BLOCKED	EXECUTED_NONPINNED	evidence/sealed/lean-nonpinned.out	9c49abb87085a81374331db0c1fa2e313c1280944e11a4724af77a951e5f2c9b	author-only	2026-12-08	non-pinned toolchain: supporting only; no pin exists in the training project
+RV-022-M2	sum-first-n	PASS	CHECKED	evidence/sealed/indep-check.out	1ae3f6f5ac1aaa484b9d70138f7b74afc2d615ecfc8d37fb29eef8cf5fd88cd3	author-only	2026-12-08	EXACT_SYMBOLIC; 501 cases; 3 mutations detected
+RV-026-M1	sum-first-n	NOT_RUN				author-only	2026-12-08	no threat model written for a gate
+RV-003-M3	sum-first-n	NOT_RUN				author-only	2026-12-08	referee reviews not performed
+RV-029-M1	sum-first-n	NOT_RUN				author-only	2026-12-08	needs two referee reports
+RV-039-M1	sum-first-n	BLOCKED				author-only	2026-12-08	no clean-host replay executed

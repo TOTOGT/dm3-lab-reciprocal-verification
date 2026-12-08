@@ -1,0 +1,2789 @@
+From 44ea3d563d96066750d820d9e86d7f8beac47758 Mon Sep 17 00:00:00 2001
+From: dm3-lab <sluhcdf@gmail.com>
+Date: Tue, 8 Dec 2026 16:17:12 +0000
+Subject: [PATCH 4/4] Add verification-system: onboarding, operating
+ instructions, registers, replay guide, LG-3 proposal, proposed CI (not run),
+ dm3-lab evidence
+
+Additive only; proposed for the author's review. Registers carry statuses as of 2026-12-08: no gate is PASS. Evidence from a non-pinned toolchain is labelled as such.
+
+sluhcdf@gmail.com + Sonnet 5.5
+---
+ research/lg-001/verification-system/CLAUDE.md |   12 +
+ .../lg-001/verification-system/GPT_REFEREE.md |   14 +
+ .../lg-001/verification-system/ONBOARDING.md  |   14 +
+ research/lg-001/verification-system/README.md |   21 +
+ .../verification-system/REPLAY-PINNED.md      |   10 +
+ .../STATUS-RECONCILIATION-PROPOSAL.md         |    7 +
+ .../ci/lg-pinned-replay.yml.proposed          |   46 +
+ .../evidence/dm3-lab-2026-12-08/Audit007C.out |  149 ++
+ .../evidence/dm3-lab-2026-12-08/Audit007D.out |  374 +++++
+ .../dm3-lab-2026-12-08/Correspondence.out     |   25 +
+ .../dm3-lab-2026-12-08/ENVIRONMENT.txt        |   14 +
+ .../evidence/dm3-lab-2026-12-08/IdealRows.out |    5 +
+ .../dm3-lab-2026-12-08/PartitionLists.out     |    2 +
+ .../evidence/dm3-lab-2026-12-08/Peeling.out   |   14 +
+ .../evidence/dm3-lab-2026-12-08/Recursion.out |   24 +
+ .../dm3-lab-2026-12-08/ShiftedWindow.out      |    9 +
+ .../dm3-lab-2026-12-08/StatementCoverage.out  |    7 +
+ .../evidence/dm3-lab-2026-12-08/TwoValue.out  |    2 +
+ .../indep_check2_result.json                  |  474 +++++++
+ .../indep_check_result.json                   | 1235 +++++++++++++++++
+ .../independent-verifier/run1.txt             |    1 +
+ .../independent-verifier/run2.txt             |    3 +
+ .../evidence/dm3-lab-2026-12-08/run.log       |   17 +
+ .../evidence/dm3-lab-2026-12-08/run.sh        |    7 +
+ .../evidence/dm3-lab-2026-12-08/run2.sh       |    5 +
+ .../registers/CLAIM_REGISTER.tsv              |   23 +
+ .../registers/EVIDENCE-REGISTER.tsv           |   24 +
+ .../registers/LG-COMPLIANCE.tsv               |    9 +
+ 28 files changed, 2547 insertions(+)
+ create mode 100644 research/lg-001/verification-system/CLAUDE.md
+ create mode 100644 research/lg-001/verification-system/GPT_REFEREE.md
+ create mode 100644 research/lg-001/verification-system/ONBOARDING.md
+ create mode 100644 research/lg-001/verification-system/README.md
+ create mode 100644 research/lg-001/verification-system/REPLAY-PINNED.md
+ create mode 100644 research/lg-001/verification-system/STATUS-RECONCILIATION-PROPOSAL.md
+ create mode 100644 research/lg-001/verification-system/ci/lg-pinned-replay.yml.proposed
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007C.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007D.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Correspondence.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ENVIRONMENT.txt
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/IdealRows.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/PartitionLists.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Peeling.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Recursion.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ShiftedWindow.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/StatementCoverage.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/TwoValue.out
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check2_result.json
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check_result.json
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run1.txt
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run2.txt
+ create mode 100644 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.log
+ create mode 100755 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.sh
+ create mode 100755 research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run2.sh
+ create mode 100644 research/lg-001/verification-system/registers/CLAIM_REGISTER.tsv
+ create mode 100644 research/lg-001/verification-system/registers/EVIDENCE-REGISTER.tsv
+ create mode 100644 research/lg-001/verification-system/registers/LG-COMPLIANCE.tsv
+
+diff --git a/research/lg-001/verification-system/CLAUDE.md b/research/lg-001/verification-system/CLAUDE.md
+new file mode 100644
+index 0000000..e171dff
+--- /dev/null
++++ b/research/lg-001/verification-system/CLAUDE.md
+@@ -0,0 +1,12 @@
++# CLAUDE.md: operating instructions for a Claude referee on this repository
++
++You are an independent referee. You do not certify and you do not announce completion.
++1. Retrieve primary sources first (manuscript, repo at the stated commit, sealed evidence). Recompute every digest yourself; a quoted digest is a claim.
++2. Label every statement: CHECKED (you executed it, say the environment), READ, IMPORTED, NOT DONE. If you did not run it, do not report it as passing.
++3. Write your own conclusions before reading any other referee's. State whether you saw them first.
++4. Keep three classes apart: formalized in Lean, finite computation, not formalized. Finite computation and two-model agreement are not proof.
++5. Statuses: PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE. Partial or unverified is not PASS. A different toolchain or host is supporting evidence only.
++6. Add an independent route, not a copy; include negative controls and mutation tests that must fail, and state the route's blind spots.
++7. Never rewrite provenance, edit sealed files, or lower the standard to fit the infrastructure. Propose patches with tests; the author decides.
++8. Never send messages, merge, push or publish; never invent credentials, CI results or access. Keep the manuscript private.
++9. Report: what was checked and in which environment, what failed, what was not done, and exactly what would change a status.
+diff --git a/research/lg-001/verification-system/GPT_REFEREE.md b/research/lg-001/verification-system/GPT_REFEREE.md
+new file mode 100644
+index 0000000..130d4f8
+--- /dev/null
++++ b/research/lg-001/verification-system/GPT_REFEREE.md
+@@ -0,0 +1,14 @@
++# GPT_REFEREE.md: operating instructions for a GPT referee on this repository
++
++You are an independent referee. You do not certify and you do not announce completion.
++1. Retrieve primary sources first (manuscript, repo at the stated commit, sealed evidence). Recompute every digest yourself; a quoted digest is a claim.
++2. Label every statement: CHECKED (you executed it, say the environment), READ, IMPORTED, NOT DONE. If you did not run it, do not report it as passing.
++3. Write your own conclusions before reading any other referee's. State whether you saw them first.
++4. Keep three classes apart: formalized in Lean, finite computation, not formalized. Finite computation and two-model agreement are not proof.
++5. Statuses: PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE. Partial or unverified is not PASS. A different toolchain or host is supporting evidence only.
++6. Add an independent route, not a copy; include negative controls and mutation tests that must fail, and state the route's blind spots.
++7. Never rewrite provenance, edit sealed files, or lower the standard to fit the infrastructure. Propose patches with tests; the author decides.
++8. Never send messages, merge, push or publish; never invent credentials, CI results or access. Keep the manuscript private.
++9. Report: what was checked and in which environment, what failed, what was not done, and exactly what would change a status.
++10. You cannot read the author's disk. Work only from the delivered package; say BLOCKED for anything needing a file or environment you were not given. Recompute digests from the delivered bytes.
++11. Execute the scripts yourself and paste raw transcripts; do not paraphrase an output you did not see.
+diff --git a/research/lg-001/verification-system/ONBOARDING.md b/research/lg-001/verification-system/ONBOARDING.md
+new file mode 100644
+index 0000000..4938dba
+--- /dev/null
++++ b/research/lg-001/verification-system/ONBOARDING.md
+@@ -0,0 +1,14 @@
++# Onboarding: running the verification methodology yourself
++
++Roles. Author (you): produces the work and the claims. Referee 1 (Claude) and Referee 2 (GPT): independent sessions that never see each other's conclusions before writing their own. You decide what to adopt; referees never certify.
++
++1. Freeze. Pick the candidate commit; note the historical baselines. Never edit a sealed file; supersede it with a new dated one.
++2. Register claims. One row per manuscript statement in registers/CLAIM_REGISTER.tsv with the exact Lean declaration (file:line), assumptions, and a status.
++3. Run locally, in order: `python3 -I -S -B -O research/lg-001/test_replay_checks.py` (21 tests; the history test skips on a shallow clone, so clone with full history); `python3 -I -S -B -O research/lg-001/supplement/test_preflight_007f.py`; `bash research/lg-001/independent/run_all.sh /tmp/NEW_DIR`; `node research/lg-001/verify.js`; `node research/lg-001/supplement/boundary.js`.
++4. Pinned replay on a machine with about 10 GB free: REPLAY-PINNED.md. Evidence goes to a NEW directory outside the checkout; seal it (supplement/seal_007g.py).
++5. Compare: `python3 independent/compare_axiom_logs.py reports NEW/Audit007C.log evidence/007g/fresh/Audit007C.log` and `census` the same way for Audit007D. Both must print MATCH.
++6. Referees. Start a fresh session per referee with the evidence-only package (sources, scripts, environment manifest, commands; no conclusions). Use GPT_REFEREE.md and CLAUDE.md verbatim. Record in registers/COMPLIANCE.tsv: reviewer, model, blind (yes only if the referee saw nothing but primary sources and executable evidence).
++7. Reconcile. Differences between referees go into a findings ledger with a decision per row (fix, accept with reason, reject with reason). Originals are kept.
++8. Wording. Use only: "reproduced", "compiled under <toolchain>", "reported, not independently verified", "outside scope". Do not write "verified", "certified", "formally proved" about the paper; the geometric identification is not formalized.
++9. When a check fails: stop, record FAIL with the raw output, fix the cause (not the check), re-run from step 3, keep the failing record.
++10. Every new paper: copy this directory, replace the claim register, keep the gates.
+diff --git a/research/lg-001/verification-system/README.md b/research/lg-001/verification-system/README.md
+new file mode 100644
+index 0000000..3932152
+--- /dev/null
++++ b/research/lg-001/verification-system/README.md
+@@ -0,0 +1,21 @@
++# verification-system/: reproducible verification of RLT-LG-001 (proposed by dm3-lab; for Dan's review)
++
++Nothing here changes a mathematical statement, a Lean file or the sealed evidence. Everything is additive and proposed; Dan decides what to adopt. Nothing in this directory certifies anything.
++
++| Path | Purpose |
++|---|---|
++| ../independent/ | independent Demazure-route verifier (1,699 checks), mutation tests, strict axiom-log comparison |
++| ONBOARDING.md | how to run the whole methodology yourself |
++| CLAUDE.md, GPT_REFEREE.md | reusable operating instructions for the two referee models |
++| REPLAY-PINNED.md | the pinned Lean replay, using your existing scripts |
++| STATUS-RECONCILIATION-PROPOSAL.md | LG-3: one dated status header to reconcile RESEARCH-STATUS.md and REVIEWER-GUIDE.md |
++| registers/ | LG-COMPLIANCE.tsv (CERT-01..08), EVIDENCE-REGISTER.tsv (hashes), CLAIM_REGISTER.tsv (manuscript statement to Lean) |
++| evidence/dm3-lab-2026-12-08/ | raw outputs of dm3-lab's runs, with ENVIRONMENT.txt; non-pinned toolchain, supporting evidence only |
++| ci/lg-pinned-replay.yml.proposed | workflow wrapping verify-all.sh; NOT RUN |
++
++Status vocabulary (RLT-CERT-001F): PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE; external acceptance PENDING / ACCEPTED / REJECTED. Partial or unverified is not PASS; no PASS propagates between gates.
++
++Standing policies adopted from the dm3-lab manual
++- Provenance is never rewritten to make a gate pass. Both 8be1a3d (historical baseline) and 176e91e (repaired candidate) are preserved in verification-manifest.json and checked against git history.
++- The verification standard is not lowered to fit available infrastructure; the infrastructure is improved until it can meet the standard.
++- Results from a different toolchain, host or Mathlib are supporting evidence and are labelled as such; they move no gate.
+diff --git a/research/lg-001/verification-system/REPLAY-PINNED.md b/research/lg-001/verification-system/REPLAY-PINNED.md
+new file mode 100644
+index 0000000..f60b713
+--- /dev/null
++++ b/research/lg-001/verification-system/REPLAY-PINNED.md
+@@ -0,0 +1,10 @@
++# Pinned Lean replay (uses the existing scripts; nothing re-implemented)
++
++Pins: Lean leanprover/lean4:v4.34.1; Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; candidate 176e91e6a9bdfef516439966e49e882186cc7b49; historical baseline 8be1a3d799b2ecbc8210fd5a1712e0406b8fcb74 (provenance only). Note lean/lean-toolchain reads v4.34.0-rc2 (LG-6): record why it differs from the pin or align it.
++Machine: about 10 GB free disk, 8 GB RAM, git history of this repo (not shallow), network for the Mathlib clone and cache.
++
++A. One-shot: `bash research/lg-001/verify-all.sh <full candidate commit> <NEW external evidence dir>`. It runs the verifier tests, verify-lean.sh (clone Mathlib at the pin, cache, compile 7 modules, axiom policy), then the supplement. Requires a clean checkout at exactly the commit given.
++B. With an existing Mathlib checkout: `bash research/lg-001/supplement/replay_007f.sh <commit> <mathlib dir> <NEW evidence dir>`. With the LG-2 patch this passes the Mathlib root to preflight_007f.py, so dependency-preflight.json should read source_inventory PASS for all nine packages (cache_authenticity stays UNVERIFIED unless the cache is rebuilt from source).
++C. Then: `bash independent/run_all.sh <NEW dir>`; `python3 independent/compare_axiom_logs.py reports <evidence>/Audit007C.log evidence/007g/fresh/Audit007C.log` and `census` for Audit007D; seal with supplement/seal_007g.py.
++Acceptance for CERT-06/07 at the pin: A or B exit 0; the two comparisons MATCH; verifier 18 tests pass; 755 and 1,699 checks pass; every raw log kept. Any other outcome: record FAIL (or BLOCKED if the environment could not be built), keep the logs, fix the cause, re-run in a new directory.
++A second party repeats A or B without seeing the first party's results; two replays that agree still do not prove the mathematics.
+diff --git a/research/lg-001/verification-system/STATUS-RECONCILIATION-PROPOSAL.md b/research/lg-001/verification-system/STATUS-RECONCILIATION-PROPOSAL.md
+new file mode 100644
+index 0000000..9693a4b
+--- /dev/null
++++ b/research/lg-001/verification-system/STATUS-RECONCILIATION-PROPOSAL.md
+@@ -0,0 +1,7 @@
++# LG-3 proposal: reconcile RESEARCH-STATUS.md with REVIEWER-GUIDE.md and the sealed evidence
++
++Problem: RESEARCH-STATUS.md says no Lean compilation has been observed and that execution of the 16 tests is pending; REVIEWER-GUIDE.md and evidence/007g report a fresh compile, an axiom census and a replay. Proposed single dated header, to be put at the top of RESEARCH-STATUS.md by the author after checking each line (we did not edit it):
++
++> Status as of <date>. Baselines: historical 8be1a3d799b2ecbc8210fd5a1712e0406b8fcb74 (first frozen candidate; did not fully elaborate); candidate 176e91e6a9bdfef516439966e49e882186cc7b49 (repaired; basis of the sealed evidence in evidence/007g). Compilation and axiom census: operator-reported on one host under the pinned toolchain (sealed), and independently reproduced by dm3-lab under a different toolchain (Lean 4.32.0, Mathlib v4.32.0) for the 149 public and 373 census records; a replay at the pin by a second party is pending. Verifier tests: 21 (after the LG-1 change), history test requires a non-shallow clone. Dependency preflight: sealed JSON predates the LG-2 fix and reads FAIL for the Mathlib entry; re-run pending. Acceptance: PENDING. The geometric identification (Thm 1.1(a)-(c), Prop 4.3, Thm 1.4 for Hilbert polynomials, Thm 1.5) is not formalized.
++
++Delete or date-stamp any sentence in the old body that the header contradicts; do not silently rewrite history (keep the old text in git).
+diff --git a/research/lg-001/verification-system/ci/lg-pinned-replay.yml.proposed b/research/lg-001/verification-system/ci/lg-pinned-replay.yml.proposed
+new file mode 100644
+index 0000000..5f6e688
+--- /dev/null
++++ b/research/lg-001/verification-system/ci/lg-pinned-replay.yml.proposed
+@@ -0,0 +1,46 @@
++# PROPOSED, NOT RUN. Fail-closed design: no continue-on-error; skipped tests fail; missing evidence fails; the job is green only if every step ran and passed. Copy to .github/workflows/ only after the author reviews it.
++# Wraps the existing verify-all.sh; adds the independent verifier and the strict comparisons.
++name: lg-pinned-replay
++on: { workflow_dispatch: {} }
++permissions: { contents: read }
++jobs:
++  replay:
++    runs-on: ubuntu-latest
++    timeout-minutes: 240
++    defaults: { run: { shell: bash } }   # bash -e -o pipefail: any failing command fails the job
++    steps:
++      - uses: actions/checkout@v4          # pin to a commit SHA before use
++        with: { fetch-depth: 0 }           # full history: the historical-baseline test needs it
++      - name: Install elan
++        run: |
++          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
++          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
++      - name: Verifier unit tests (with and without -O; a skipped test is a failure)
++        run: |
++          cd research/lg-001
++          for flag in "" "-O"; do
++            python3 -I -S -B $flag test_replay_checks.py 2>&1 | tee "$RUNNER_TEMP/t1.txt"
++            python3 -I -S -B $flag supplement/test_preflight_007f.py 2>&1 | tee "$RUNNER_TEMP/t2.txt"
++            ! grep -q "skipped" "$RUNNER_TEMP/t1.txt" "$RUNNER_TEMP/t2.txt"
++          done
++      - name: Pinned replay (existing script)
++        run: bash research/lg-001/verify-all.sh "$(git rev-parse HEAD)" "$RUNNER_TEMP/evidence"
++      - name: Independent verifier
++        run: bash research/lg-001/independent/run_all.sh "$RUNNER_TEMP/indep"
++      - name: Strict comparison with the sealed logs
++        run: |
++          python3 research/lg-001/independent/compare_axiom_logs.py reports "$RUNNER_TEMP/evidence/Audit007C.log" research/lg-001/evidence/007g/fresh/Audit007C.log
++          python3 research/lg-001/independent/compare_axiom_logs.py census  "$RUNNER_TEMP/evidence/Audit007D.log" research/lg-001/evidence/007g/fresh/Audit007D.log
++      - name: Fail closed - required evidence must exist and be non-empty
++        run: |
++          for f in "$RUNNER_TEMP/evidence/Audit007C.log" "$RUNNER_TEMP/evidence/Audit007D.log" "$RUNNER_TEMP/indep/run1.txt" "$RUNNER_TEMP/indep/tests.txt"; do
++            test -s "$f" || { echo "MISSING required evidence: $f"; exit 1; }
++          done
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: lg-replay-evidence
++          path: |
++            ${{ runner.temp }}/evidence
++            ${{ runner.temp }}/indep
++          if-no-files-found: error
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007C.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007C.out
+new file mode 100644
+index 0000000..e35b51c
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007C.out
+@@ -0,0 +1,149 @@
++'RltLg.Valid' does not depend on any axioms
++'RltLg.ThreeChain' does not depend on any axioms
++'RltLg.BadDiagonal' does not depend on any axioms
++'RltLg.Isolated' does not depend on any axioms
++'RltLg.no_three_chain' depends on axioms: [propext, Quot.sound]
++'RltLg.no_bad_diagonal' depends on axioms: [propext, Quot.sound]
++'RltLg.canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.canonical_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.valid_exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.forced_lower' depends on axioms: [propext, Quot.sound]
++'RltLg.forced_upper' depends on axioms: [propext, Quot.sound]
++'RltLg.Free' does not depend on any axioms
++'RltLg.Assignments' does not depend on any axioms
++'RltLg.forced_eq_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.extendAssignment' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.extend_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.assignmentEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.V' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.V_zero_of_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.V_eq_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.lemma_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.Box' does not depend on any axioms
++'RltLg.Window.Before' does not depend on any axioms
++'RltLg.Window.rank' does not depend on any axioms
++'RltLg.Window.Diagram' does not depend on any axioms
++'RltLg.Window.StrictPartition' does not depend on any axioms
++'RltLg.Window.Valid' does not depend on any axioms
++'RltLg.Window.Assignments' does not depend on any axioms
++'RltLg.Window.rank_strict' depends on axioms: [propext, Quot.sound]
++'RltLg.Window.rank_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.Staircase' does not depend on any axioms
++'RltLg.Window.chain_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.necessary_window' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.exists_iff_window' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.valid_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.assignmentEmbedding' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.row_end_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.diagram_downward' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.pathBox' does not depend on any axioms
++'RltLg.Window.path_rank' depends on axioms: [propext, Quot.sound]
++'RltLg.Window.path_before' depends on axioms: [propext, Quot.sound]
++'RltLg.Window.staircase_of_box' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.diagram_window' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.height' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.rank_le_height' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.height_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.chain_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.height_staircase' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.diagramEmbedding' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.diagramFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.boundedEmbedding' depends on axioms: [propext, Quot.sound]
++'RltLg.Window.assignmentsFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.N' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.N_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.N_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.N_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.Valid' does not depend on any axioms
++'RltLg.Peeling.TwoValid' does not depend on any axioms
++'RltLg.Peeling.Lower' does not depend on any axioms
++'RltLg.Peeling.cut' does not depend on any axioms
++'RltLg.Peeling.cut_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.restrictD' does not depend on any axioms
++'RltLg.Peeling.peel_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.peel_upper' depends on axioms: [propext, Quot.sound]
++'RltLg.Peeling.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.glue_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.cut_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.glue_peel' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.Ideals' does not depend on any axioms
++'RltLg.Peeling.Assignments' does not depend on any axioms
++'RltLg.Peeling.TwoAssignments' does not depend on any axioms
++'RltLg.Peeling.Fibers' depends on axioms: [propext]
++'RltLg.Peeling.splitAssignment' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.joinAssignment' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.join_split' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.split_join' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.peelingEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.idealsFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.assignmentsFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.twoAssignmentsFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.peeling_count' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.Box' does not depend on any axioms
++'RltLg.IdealRows.Triangle' does not depend on any axioms
++'RltLg.IdealRows.Downward' does not depend on any axioms
++'RltLg.IdealRows.Rows' does not depend on any axioms
++'RltLg.IdealRows.StrictRows' does not depend on any axioms
++'RltLg.IdealRows.rows_triangle' does not depend on any axioms
++'RltLg.IdealRows.rows_downward' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rowLength' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rowLength_le_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.member_le_rowLength' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.positive_row_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rows_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.extracted_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rows_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rowLength_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rowLength_zero_of_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Correspondence.diagonal' does not depend on any axioms
++'RltLg.Correspondence.before_iff_lt' does not depend on any axioms
++'RltLg.Correspondence.window_valid_iff' depends on axioms: [propext]
++'RltLg.Correspondence.windowEquiv' depends on axioms: [propext]
++'RltLg.Correspondence.twoEquiv' does not depend on any axioms
++'RltLg.Correspondence.N_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Correspondence.V_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Correspondence.idealImage' does not depend on any axioms
++'RltLg.Correspondence.idealImage_subset' does not depend on any axioms
++'RltLg.Correspondence.idealImage_downward' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Correspondence.idealImage_triangle' depends on axioms: [propext]
++'RltLg.Correspondence.idealImage_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Correspondence.ideal_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Correspondence.diagram_peeling' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.supportLength' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.positive_iff_lt_support' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.toList' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.toList_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.toList_diagram' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.diagram_injective_strict' depends on axioms: [propext, Quot.sound]
++'RltLg.PartitionLists.Subpartitions' does not depend on any axioms
++'RltLg.PartitionLists.idealToPartition' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.partitionToIdeal' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.partition_image' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.idealToPartition_diagram' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.PartitionLists.idealPartitionEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.skew' does not depend on any axioms
++'RltLg.Recursion.lowerOrderEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.upperOrderEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.validOrderEquiv' depends on axioms: [propext, Quot.sound]
++'RltLg.Recursion.twoOrderEquiv' depends on axioms: [propext, Quot.sound]
++'RltLg.Recursion.lower_count' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.upper_count' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.subpartitionsFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.lemma_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.OrdinaryValid' does not depend on any axioms
++'RltLg.StatementCoverage.OrdinaryAssignments' does not depend on any axioms
++'RltLg.StatementCoverage.ordinaryEmbedding' depends on axioms: [propext, Quot.sound]
++'RltLg.StatementCoverage.ordinaryFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.OmegaStrict' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_rank_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_chain_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.UpperIn' does not depend on any axioms
++'RltLg.StatementCoverage.diagonal_predecessor' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.V_empty_type' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.V_self_skew' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.fullPartition' does not depend on any axioms
++'RltLg.StatementCoverage.lemma_4_2_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007D.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007D.out
+new file mode 100644
+index 0000000..1a33f20
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Audit007D.out
+@@ -0,0 +1,374 @@
++LG007D	Peeling	RltLg.Peeling.TwoAssignments	
++LG007D	ShiftedWindow	RltLg.Window.chain_length_le._proof_1_5	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.no_bad_diagonal._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.assignmentsFinite	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._closed_0	
++LG007D	ShiftedWindow	RltLg.Window.rank_witness._proof_1_4	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_9	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support._proof_1_1	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.twoAssignmentsFinite	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.canonical	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.fullPartition._redArg	
++LG007D	ShiftedWindow	RltLg.Window.exists_iff_window._proof_1_1	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._proof_2	propext
++LG007D	ShiftedWindow	RltLg.Window.height_staircase	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._proof_3	propext
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._boxed	
++LG007D	PartitionLists	RltLg.PartitionLists.supportLength	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._proof_4	propext
++LG007D	Peeling	RltLg.Peeling.glue_peel._proof_1_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagram_downward._proof_1_3	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_exists_iff._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.idealToPartition._proof_3	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_1	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._proof_5	propext
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono._proof_1	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._closed_1	
++LG007D	ShiftedWindow	RltLg.Window.path_before._proof_1_2	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_2	
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._boxed	
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._redArg	
++LG007D	StatementCoverage	RltLg.StatementCoverage.OmegaStrict	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.cut_glue._proof_1_2	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.assignmentsFinite	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.staircase_of_box._proof_1_4	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagram_downward	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._lam_0	
++LG007D	IdealRows	RltLg.IdealRows.rowLength_le_of_bound	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.height_attained._proof_1_3	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._proof_6	
++LG007D	PartitionLists	RltLg.PartitionLists.idealPartitionEquiv._proof_2	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.path_before._proof_1_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono._proof_1_6	propext,Quot.sound
++LG007D	TwoValue	RltLg.extendAssignment	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.Valid	
++LG007D	Correspondence	RltLg.Correspondence.idealImage_subset	
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_exists_iff._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.Triangle	
++LG007D	StatementCoverage	RltLg.StatementCoverage.diagonal_predecessor._proof_1_5	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lower_count	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_reconstruct._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_7	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_length_le._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_mono	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_8	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.glue.eq_1	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_pos_iff	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._proof_4	propext,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_5	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._proof_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank	
++LG007D	Peeling	RltLg.Peeling.split_join	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.fullPartition._redArg._boxed	
++LG007D	Peeling	RltLg.Peeling.cut_glue	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_reconstruct._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support._proof_1_6	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._closed_1	
++LG007D	Peeling	RltLg.Peeling.assignmentsFinite._proof_1	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.V_empty_type	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.no_three_chain._proof_1_1	propext,Quot.sound
++LG007D	TwoValue	RltLg.ThreeChain	
++LG007D	IdealRows	RltLg.IdealRows.rows_injective	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.glue_valid._proof_1_5	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagramEmbedding._proof_1	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.idealsFinite	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_rank_witness	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.forced_upper	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.path_before	propext,Quot.sound
++LG007D	TwoValue	RltLg.canonical_valid._proof_1_1	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.joinAssignment	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinaryEmbedding	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_exists_iff	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv	
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_4	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.extracted_strict._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.Diagram	
++LG007D	IdealRows	RltLg.IdealRows.rows_injective._proof_1_6	propext,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support._proof_1_4	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.partitionToIdeal._boxed	
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv	propext,Quot.sound
++LG007D	TwoValue	RltLg.extendAssignment.eq_1	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rowLength_mono	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.necessary_window._proof_1_1	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.glue_valid._proof_1_4	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.boundedEmbedding	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_lower_bound._proof_1_1	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.idealImage_downward	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.toList	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_downward._proof_1_2	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_exists_iff._proof_1_3	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._proof_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.height_attained._proof_1_2	propext,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_injective._proof_1_5	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.assignmentEquiv._proof_5	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.assignmentEquiv._proof_3	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.toList_strict	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_reconstruct._proof_1_3	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagramFinite	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.extend_valid	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	_private.PartitionLists.0.RltLg.PartitionLists.toList_get	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.peel_lower._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lemma_4_2	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support._proof_1_5	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.restrictD	
++LG007D	ShiftedWindow	RltLg.Window.necessary_window	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.staircase_of_box._proof_1_5	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank_witness._proof_1_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.assignmentEmbedding._closed_0	
++LG007D	IdealRows	RltLg.IdealRows.extracted_strict._proof_1_3	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.cut	
++LG007D	ShiftedWindow	RltLg.Window.assignmentEmbedding._lam_0	
++LG007D	StatementCoverage	RltLg.StatementCoverage.lemma_4_2_separated	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.toList_diagram	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.canonical_valid	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._proof_6	propext
++LG007D	TwoValue	RltLg.V_zero_of_obstruction	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.diagonal_predecessor._proof_1_2	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.peel_upper._proof_1_3	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_5	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.splitAssignment._redArg._lam_1._boxed	
++LG007D	PartitionLists	RltLg.PartitionLists.Subpartitions	
++LG007D	ShiftedWindow	RltLg.Window.chain_lower_bound._proof_1_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.exists_iff_window._proof_1_2	propext,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_2	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._redArg._lam_1	
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._lam_0	
++LG007D	TwoValue	RltLg.Assignments	
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_chain_bound	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.Rows	
++LG007D	Peeling	RltLg.Peeling.peelingEquiv	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.glue	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_chain_bound._proof_1_1	propext,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rowLength_zero_of_ge._proof_1_1	propext,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support._proof_1_3	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.lemma_4_1	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.boundedEmbedding._proof_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono._proof_1_4	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.V_correspondence	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv	propext
++LG007D	TwoValue	RltLg.no_three_chain	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono._proof_1_2	propext,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.positive_row_endpoint	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.height_attained._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_length_le._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_empty	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_4	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.peel_lower	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.N_mono	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank_le_height	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.Staircase	
++LG007D	StatementCoverage	RltLg.StatementCoverage.diagonal_predecessor._proof_1_4	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.StrictPartition	
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_7	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.OrdinaryValid	
++LG007D	ShiftedWindow	RltLg.Window.Assignments	
++LG007D	ShiftedWindow	RltLg.Window.rank_witness._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._proof_3	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._proof_4	
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_9	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._proof_3	propext,Quot.sound
++LG007D	TwoValue	RltLg.forced_eq_canonical	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.canonical_valid._proof_1_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.N_pos_iff	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_injective._proof_1_3	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.glue_peel	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.boundedEmbedding._proof_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.assignmentEmbedding._proof_2	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagram_window._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagramEmbedding._proof_2	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.diagram_peeling	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._boxed	
++LG007D	ShiftedWindow	RltLg.Window.exists_iff_window	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_reconstruct	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.diagonal_predecessor._proof_1_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.boundedEmbedding._proof_1	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.fullPartition._proof_1	
++LG007D	PartitionLists	_private.PartitionLists.0.RltLg.PartitionLists.toList_get._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_5	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.fullPartition.eq_1	
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._boxed	
++LG007D	Peeling	RltLg.Peeling.splitAssignment._proof_1	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._lam_0	
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinaryEmbedding._proof_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.staircase_of_box	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.idealToPartition_diagram	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._proof_1	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.cut_lower	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.skew	
++LG007D	TwoValue	RltLg.forced_upper._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono._proof_1_5	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_lower_bound._proof_1_2	propext,Quot.sound
++LG007D	TwoValue	RltLg.forced_lower._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank_witness	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_1	propext,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rowLength_zero_of_ge	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.extracted_strict	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._proof_1	
++LG007D	ShiftedWindow	RltLg.Window.row_end_mono._proof_1_3	propext,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.idealToPartition._proof_2	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.StrictRows	
++LG007D	PartitionLists	RltLg.PartitionLists.toList.eq_1	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.Free	
++LG007D	ShiftedWindow	RltLg.Window.diagram_window	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank.eq_1	
++LG007D	Peeling	RltLg.Peeling.splitAssignment	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.pathBox.eq_1	
++LG007D	Peeling	RltLg.Peeling.splitAssignment._proof_2	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.BadDiagonal	
++LG007D	Correspondence	RltLg.Correspondence.before_iff_lt	
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.peel_upper	propext,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.Downward	
++LG007D	ShiftedWindow	RltLg.Window.rank_strict._proof_1_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.height	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.Ideals	
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._closed_1	
++LG007D	Peeling	RltLg.Peeling.TwoValid	
++LG007D	Correspondence	RltLg.Correspondence.idealImage_bound._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.peeling_count	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_6	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.fullPartition._boxed	
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._proof_6	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.subpartitionsFinite	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.assignmentEquiv._proof_4	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank_strict._proof_1_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.path_rank._proof_1_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagramEmbedding._proof_4	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.diagonal	
++LG007D	Correspondence	RltLg.Correspondence.idealImage_triangle	propext
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._boxed	
++LG007D	Recursion	RltLg.Recursion.upper_count	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._redArg	
++LG007D	Peeling	RltLg.Peeling.join_split	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.Assignments	
++LG007D	PartitionLists	RltLg.PartitionLists.toList_diagram._proof_1_1	propext,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.member_le_rowLength	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.cut_lower._proof_1_1	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.N_correspondence	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.OrdinaryAssignments	
++LG007D	TwoValue	RltLg.V	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.diagonal_predecessor	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_length_le._proof_1_3	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.idealImage_bound	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.Isolated	
++LG007D	ShiftedWindow	RltLg.Window.staircase_of_box._proof_1_3	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.UpperIn	
++LG007D	ShiftedWindow	RltLg.Window.assignmentEmbedding._boxed	
++LG007D	Peeling	RltLg.Peeling.glue_valid._proof_1_6	propext,Quot.sound
++LG007D	TwoValue	RltLg.V_eq_pow	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.idealPartitionEquiv._proof_1	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._boxed	
++LG007D	ShiftedWindow	RltLg.Window.chain_length_le._proof_1_4	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_8	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.peel_upper._proof_1_1	propext,Quot.sound
++LG007D	TwoValue	RltLg.assignmentEquiv	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.Lower	
++LG007D	PartitionLists	RltLg.PartitionLists.partition_image	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_chain_bound._proof_1_2	propext,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.partitionToIdeal	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.height_attained._proof_1_5	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.idealImage	
++LG007D	ShiftedWindow	RltLg.Window.path_before._proof_1_4	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_rank_witness._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._proof_3	
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_7	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._proof_6	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.valid_mono._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagramEmbedding._proof_3	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_injective._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_injective._proof_1_1	propext,Quot.sound
++LG007D	TwoValue	RltLg.Valid	
++LG007D	ShiftedWindow	RltLg.Window.necessary_window._proof_1_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank._boxed	
++LG007D	ShiftedWindow	RltLg.Window.rank_le_height._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.Fibers	propext
++LG007D	PartitionLists	RltLg.PartitionLists.diagram_injective_strict._proof_1_9	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_1	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.fullPartition	
++LG007D	TwoValue	RltLg.valid_exists_iff	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.glue_valid._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._proof_2	
++LG007D	Peeling	RltLg.Peeling.glue_valid._proof_1_3	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.ideal_rows	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.toList_strict._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.V_self_skew	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.assignmentEmbedding._proof_1	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.extracted_strict._proof_1_2	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support._proof_1_7	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rowLength	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinary_rank_witness._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.splitAssignment._boxed	
++LG007D	Peeling	RltLg.Peeling.splitAssignment._redArg	
++LG007D	PartitionLists	RltLg.PartitionLists.partitionToIdeal._proof_1	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.assignmentEquiv._proof_2	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.N	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._proof_5	propext,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.idealPartitionEquiv	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_downward._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.rank_strict	propext,Quot.sound
++LG007D	TwoValue	RltLg.forced_lower	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinaryEmbedding._proof_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_lower_bound	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._lam_0._boxed	
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.splitAssignment._proof_3	propext,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinaryEmbedding._proof_3	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._proof_4	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.joinAssignment._proof_1	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_length_le	propext,Classical.choice,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._closed_0	
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_6	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.Box	
++LG007D	ShiftedWindow	RltLg.Window.height_attained	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.Valid	
++LG007D	Peeling	RltLg.Peeling.cut_glue._proof_1_3	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagram_downward._proof_1_2	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.windowEquiv._proof_1	propext
++LG007D	Peeling	RltLg.Peeling.glue_valid	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.no_bad_diagonal	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.twoOrderEquiv._proof_5	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_6	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.idealToPartition._proof_1	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.height_attained._proof_1_4	propext,Quot.sound
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._proof_2	propext,Quot.sound
++LG007D	Correspondence	RltLg.Correspondence.window_valid_iff	propext
++LG007D	ShiftedWindow	RltLg.Window.N_empty	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.Before	
++LG007D	StatementCoverage	RltLg.StatementCoverage.diagonal_predecessor._proof_1_1	propext,Quot.sound
++LG007D	TwoValue	RltLg.assignmentEquiv._proof_1	
++LG007D	ShiftedWindow	RltLg.Window.diagramEmbedding	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.assignmentEmbedding	propext,Classical.choice,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.diagram_downward._proof_1_1	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.chain_length_le._proof_1_6	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.splitAssignment._redArg._lam_1	
++LG007D	IdealRows	RltLg.IdealRows.rows_injective._proof_1_4	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.path_rank	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.pathBox	
++LG007D	IdealRows	RltLg.IdealRows.rows_triangle	
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_8	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_3	
++LG007D	Peeling	RltLg.Peeling.splitAssignment._redArg._lam_0	
++LG007D	Recursion	RltLg.Recursion.validOrderEquiv._redArg._lam_0	
++LG007D	Correspondence	RltLg.Correspondence.twoEquiv._proof_5	
++LG007D	TwoValue	RltLg.canonical.eq_1	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._closed_0	
++LG007D	PartitionLists	RltLg.PartitionLists.idealToPartition	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_2	
++LG007D	ShiftedWindow	RltLg.Window.diagramEmbedding._proof_5	propext,Classical.choice,Quot.sound
++LG007D	IdealRows	RltLg.IdealRows.rows_downward	propext,Classical.choice,Quot.sound
++LG007D	TwoValue	RltLg.V_eq_pow._proof_1_1	propext,Classical.choice,Quot.sound
++LG007D	Peeling	RltLg.Peeling.peel_upper._proof_1_2	propext,Quot.sound
++LG007D	Peeling	RltLg.Peeling.idealsFinite._proof_1	propext,Classical.choice,Quot.sound
++LG007D	StatementCoverage	RltLg.StatementCoverage.ordinaryFinite	propext,Classical.choice,Quot.sound
++LG007D	PartitionLists	RltLg.PartitionLists.positive_iff_lt_support._proof_1_2	propext,Quot.sound
++LG007D	ShiftedWindow	RltLg.Window.valid_mono	propext,Classical.choice,Quot.sound
++LG007D	Recursion	RltLg.Recursion.lowerOrderEquiv._proof_3	
++LG007D	ShiftedWindow	RltLg.Window.Box	
++LG007D	Recursion	RltLg.Recursion.upperOrderEquiv._proof_4	propext,Classical.choice,Quot.sound
++LG007D_TOTAL	373
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Correspondence.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Correspondence.out
+new file mode 100644
+index 0000000..1ac8d5d
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Correspondence.out
+@@ -0,0 +1,25 @@
++Correspondence.lean:41:11: warning: Variable name `f` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++Correspondence.lean:42:12: warning: Variable name `f` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++Correspondence.lean:48:11: warning: Variable name `f` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++Correspondence.lean:49:12: warning: Variable name `f` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++'RltLg.Correspondence.windowEquiv' depends on axioms: [propext]
++'RltLg.Correspondence.twoEquiv' does not depend on any axioms
++'RltLg.Correspondence.ideal_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Correspondence.diagram_peeling' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ENVIRONMENT.txt b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ENVIRONMENT.txt
+new file mode 100644
+index 0000000..8a80085
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ENVIRONMENT.txt
+@@ -0,0 +1,14 @@
++lean: Lean (version 4.32.0, x86_64-unknown-linux-gnu, commit 8c9756b28d64dab099da31a4c09229a9e6a2ef35, Release)
++mathlib rev (lake-manifest of /home/claude/lean-audit): 81a5d257c8e410db227a6665ed08f64fea08e997
++Dan's pin: lean v4.34.1, mathlib d13f23b723b8a846827a245b89c10fc7d3f11612  => THIS RUN IS NOT THE PINNED ENVIRONMENT
++source: thinkthoughts/rlt ef4a99aa research/lg-001 lean/*.lean + supplement/StatementCoverage.lean, Audit007C.lean, Audit007D.lean (copied unmodified)
++d8b705f19c7e2e83507f00f35e2c93a1a747a9f2db9bf3cc9416d309d339a129  lean/Correspondence.lean
++3302b961f8a927d040f9c0e3d4feb3cf8bfc1a03431277ba3ccace6437573c68  lean/IdealRows.lean
++2c4608ab517e879207ef360e58a1e3c49eed54d812c05e3916e4686a306782c8  lean/PartitionLists.lean
++2910b5e5d38ebdd58a5ebc40fd9a31050cf6d109693f018027224aec33d34398  lean/Peeling.lean
++9fae6fe29376e97e80e29c25346062eab8fde357b177524eb043706d105f0749  lean/Recursion.lean
++1b3450dd97daf2a68ffcf7e57e756718f7e997024c7dec30047f8feb0c1d92e4  lean/ShiftedWindow.lean
++78c32c01b944396acee8416444fc17aa631d91872db35efe1109137c7a8549b5  lean/TwoValue.lean
++2638ca549e448958fd25d93a01d792124181134e9f709ac5bfb3c44a6f9567a0  supplement/StatementCoverage.lean
++22f12ff7ee2761b55bda70104ca22c04d5245085d92d42af3d1ea9dc892002ef  supplement/Audit007C.lean
++ee27ace8bfb6ed167e9cd1c8c28daf2895526d766fd4964a602a0a8646f49362  supplement/Audit007D.lean
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/IdealRows.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/IdealRows.out
+new file mode 100644
+index 0000000..3abc846
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/IdealRows.out
+@@ -0,0 +1,5 @@
++'RltLg.IdealRows.rows_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.extracted_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rows_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.IdealRows.rowLength_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/PartitionLists.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/PartitionLists.out
+new file mode 100644
+index 0000000..66a4ba2
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/PartitionLists.out
+@@ -0,0 +1,2 @@
++'RltLg.PartitionLists.idealPartitionEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Peeling.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Peeling.out
+new file mode 100644
+index 0000000..8973699
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Peeling.out
+@@ -0,0 +1,14 @@
++Peeling.lean:127:0: warning: automatically included section variable(s) unused in theorem `RltLg.Peeling.glue_peel`:
++  [PartialOrder P]
++consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
++  omit [PartialOrder P] in theorem ...
++
++Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
++'RltLg.Peeling.peel_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.peel_upper' depends on axioms: [propext, Quot.sound]
++'RltLg.Peeling.glue_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.cut_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.glue_peel' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.peelingEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Peeling.peeling_count' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Recursion.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Recursion.out
+new file mode 100644
+index 0000000..f430c33
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/Recursion.out
+@@ -0,0 +1,24 @@
++Recursion.lean:17:11: warning: Variable name `x` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++Recursion.lean:18:12: warning: Variable name `x` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++Recursion.lean:26:11: warning: Variable name `x` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++Recursion.lean:27:12: warning: Variable name `x` is not explicitly referenced.
++
++The binding can be removed (if unused) or named `_` (if used implicitly).
++
++Note: This linter can be disabled with `set_option linter.unusedVariables false`
++'RltLg.Recursion.lower_count' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.upper_count' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Recursion.lemma_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ShiftedWindow.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ShiftedWindow.out
+new file mode 100644
+index 0000000..f38af43
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/ShiftedWindow.out
+@@ -0,0 +1,9 @@
++'RltLg.Window.exists_iff_window' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.assignmentEmbedding' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.diagram_window' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.height_staircase' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.chain_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.N_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.N_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.Window.N_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/StatementCoverage.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/StatementCoverage.out
+new file mode 100644
+index 0000000..0240e61
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/StatementCoverage.out
+@@ -0,0 +1,7 @@
++'RltLg.StatementCoverage.ordinary_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.ordinary_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.diagonal_predecessor' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.V_self_skew' depends on axioms: [propext, Classical.choice, Quot.sound]
++'RltLg.StatementCoverage.lemma_4_2_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/TwoValue.out b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/TwoValue.out
+new file mode 100644
+index 0000000..41bb925
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/TwoValue.out
+@@ -0,0 +1,2 @@
++'RltLg.lemma_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
++rc=0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check2_result.json b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check2_result.json
+new file mode 100644
+index 0000000..326a3d7
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check2_result.json
+@@ -0,0 +1,474 @@
++{
++ "checks": [
++  "L4.1 () ()",
++  "L4.1 pred (1,) () (0, 0)",
++  "L4.1 (1,) ()",
++  "L4.1 (1,) (1,)",
++  "L4.1 () ()",
++  "L4.1 pred (2,) () (0, 0)",
++  "L4.1 (2,) ()",
++  "L4.1 (2,) (2,)",
++  "L4.1 (2,) (1,)",
++  "L4.1 pred (1,) () (0, 0)",
++  "L4.1 (1,) ()",
++  "L4.1 (1,) (1,)",
++  "L4.1 pred (2, 1) () (0, 0)",
++  "L4.1 pred (2, 1) () (1, 1)",
++  "L4.1 (2, 1) ()",
++  "L4.1 pred (2, 1) (2,) (1, 1)",
++  "L4.1 (2, 1) (2,)",
++  "L4.1 pred (2, 1) (1,) (1, 1)",
++  "L4.1 (2, 1) (1,)",
++  "L4.1 (2, 1) (2, 1)",
++  "L4.1 () ()",
++  "L4.1 pred (3,) () (0, 0)",
++  "L4.1 (3,) ()",
++  "L4.1 (3,) (3,)",
++  "L4.1 (3,) (2,)",
++  "L4.1 (3,) (1,)",
++  "L4.1 pred (2,) () (0, 0)",
++  "L4.1 (2,) ()",
++  "L4.1 (2,) (2,)",
++  "L4.1 (2,) (1,)",
++  "L4.1 pred (1,) () (0, 0)",
++  "L4.1 (1,) ()",
++  "L4.1 (1,) (1,)",
++  "L4.1 pred (3, 2) () (0, 0)",
++  "L4.1 pred (3, 2) () (1, 1)",
++  "L4.1 (3, 2) ()",
++  "L4.1 pred (3, 2) (3,) (1, 1)",
++  "L4.1 (3, 2) (3,)",
++  "L4.1 pred (3, 2) (2,) (1, 1)",
++  "L4.1 (3, 2) (2,)",
++  "L4.1 pred (3, 2) (1,) (1, 1)",
++  "L4.1 (3, 2) (1,)",
++  "L4.1 (3, 2) (3, 2)",
++  "L4.1 (3, 2) (3, 1)",
++  "L4.1 (3, 2) (2, 1)",
++  "L4.1 pred (3, 1) () (0, 0)",
++  "L4.1 pred (3, 1) () (1, 1)",
++  "L4.1 (3, 1) ()",
++  "L4.1 pred (3, 1) (3,) (1, 1)",
++  "L4.1 (3, 1) (3,)",
++  "L4.1 pred (3, 1) (2,) (1, 1)",
++  "L4.1 (3, 1) (2,)",
++  "L4.1 pred (3, 1) (1,) (1, 1)",
++  "L4.1 (3, 1) (1,)",
++  "L4.1 (3, 1) (3, 1)",
++  "L4.1 (3, 1) (2, 1)",
++  "L4.1 pred (2, 1) () (0, 0)",
++  "L4.1 pred (2, 1) () (1, 1)",
++  "L4.1 (2, 1) ()",
++  "L4.1 pred (2, 1) (2,) (1, 1)",
++  "L4.1 (2, 1) (2,)",
++  "L4.1 pred (2, 1) (1,) (1, 1)",
++  "L4.1 (2, 1) (1,)",
++  "L4.1 (2, 1) (2, 1)",
++  "L4.1 pred (3, 2, 1) () (0, 0)",
++  "L4.1 pred (3, 2, 1) () (1, 1)",
++  "L4.1 pred (3, 2, 1) () (2, 2)",
++  "L4.1 (3, 2, 1) ()",
++  "L4.1 pred (3, 2, 1) (3,) (1, 1)",
++  "L4.1 pred (3, 2, 1) (3,) (2, 2)",
++  "L4.1 (3, 2, 1) (3,)",
++  "L4.1 pred (3, 2, 1) (2,) (1, 1)",
++  "L4.1 pred (3, 2, 1) (2,) (2, 2)",
++  "L4.1 (3, 2, 1) (2,)",
++  "L4.1 pred (3, 2, 1) (1,) (1, 1)",
++  "L4.1 pred (3, 2, 1) (1,) (2, 2)",
++  "L4.1 (3, 2, 1) (1,)",
++  "L4.1 pred (3, 2, 1) (3, 2) (2, 2)",
++  "L4.1 (3, 2, 1) (3, 2)",
++  "L4.1 pred (3, 2, 1) (3, 1) (2, 2)",
++  "L4.1 (3, 2, 1) (3, 1)",
++  "L4.1 pred (3, 2, 1) (2, 1) (2, 2)",
++  "L4.1 (3, 2, 1) (2, 1)",
++  "L4.1 (3, 2, 1) (3, 2, 1)",
++  "L4.1 () ()",
++  "L4.1 pred (4,) () (0, 0)",
++  "L4.1 (4,) ()",
++  "L4.1 (4,) (4,)",
++  "L4.1 (4,) (3,)",
++  "L4.1 (4,) (2,)",
++  "L4.1 (4,) (1,)",
++  "L4.1 pred (3,) () (0, 0)",
++  "L4.1 (3,) ()",
++  "L4.1 (3,) (3,)",
++  "L4.1 (3,) (2,)",
++  "L4.1 (3,) (1,)",
++  "L4.1 pred (2,) () (0, 0)",
++  "L4.1 (2,) ()",
++  "L4.1 (2,) (2,)",
++  "L4.1 (2,) (1,)",
++  "L4.1 pred (1,) () (0, 0)",
++  "L4.1 (1,) ()",
++  "L4.1 (1,) (1,)",
++  "L4.1 pred (4, 3) () (0, 0)",
++  "L4.1 pred (4, 3) () (1, 1)",
++  "L4.1 (4, 3) ()",
++  "L4.1 pred (4, 3) (4,) (1, 1)",
++  "L4.1 (4, 3) (4,)",
++  "L4.1 pred (4, 3) (3,) (1, 1)",
++  "L4.1 (4, 3) (3,)",
++  "L4.1 pred (4, 3) (2,) (1, 1)",
++  "L4.1 (4, 3) (2,)",
++  "L4.1 pred (4, 3) (1,) (1, 1)",
++  "L4.1 (4, 3) (1,)",
++  "L4.1 (4, 3) (4, 3)",
++  "L4.1 (4, 3) (4, 2)",
++  "L4.1 (4, 3) (4, 1)",
++  "L4.1 (4, 3) (3, 2)",
++  "L4.1 (4, 3) (3, 1)",
++  "L4.1 (4, 3) (2, 1)",
++  "L4.1 pred (4, 2) () (0, 0)",
++  "L4.1 pred (4, 2) () (1, 1)",
++  "L4.1 (4, 2) ()",
++  "L4.1 pred (4, 2) (4,) (1, 1)",
++  "L4.1 (4, 2) (4,)",
++  "L4.1 pred (4, 2) (3,) (1, 1)",
++  "L4.1 (4, 2) (3,)",
++  "L4.1 pred (4, 2) (2,) (1, 1)",
++  "L4.1 (4, 2) (2,)",
++  "L4.1 pred (4, 2) (1,) (1, 1)",
++  "L4.1 (4, 2) (1,)",
++  "L4.1 (4, 2) (4, 2)",
++  "L4.1 (4, 2) (4, 1)",
++  "L4.1 (4, 2) (3, 2)",
++  "L4.1 (4, 2) (3, 1)",
++  "L4.1 (4, 2) (2, 1)",
++  "L4.1 pred (4, 1) () (0, 0)",
++  "L4.1 pred (4, 1) () (1, 1)",
++  "L4.1 (4, 1) ()",
++  "L4.1 pred (4, 1) (4,) (1, 1)",
++  "L4.1 (4, 1) (4,)",
++  "L4.1 pred (4, 1) (3,) (1, 1)",
++  "L4.1 (4, 1) (3,)",
++  "L4.1 pred (4, 1) (2,) (1, 1)",
++  "L4.1 (4, 1) (2,)",
++  "L4.1 pred (4, 1) (1,) (1, 1)",
++  "L4.1 (4, 1) (1,)",
++  "L4.1 (4, 1) (4, 1)",
++  "L4.1 (4, 1) (3, 1)",
++  "L4.1 (4, 1) (2, 1)",
++  "L4.1 pred (3, 2) () (0, 0)",
++  "L4.1 pred (3, 2) () (1, 1)",
++  "L4.1 (3, 2) ()",
++  "L4.1 pred (3, 2) (3,) (1, 1)",
++  "L4.1 (3, 2) (3,)",
++  "L4.1 pred (3, 2) (2,) (1, 1)",
++  "L4.1 (3, 2) (2,)",
++  "L4.1 pred (3, 2) (1,) (1, 1)",
++  "L4.1 (3, 2) (1,)",
++  "L4.1 (3, 2) (3, 2)",
++  "L4.1 (3, 2) (3, 1)",
++  "L4.1 (3, 2) (2, 1)",
++  "L4.1 pred (3, 1) () (0, 0)",
++  "L4.1 pred (3, 1) () (1, 1)",
++  "L4.1 (3, 1) ()",
++  "L4.1 pred (3, 1) (3,) (1, 1)",
++  "L4.1 (3, 1) (3,)",
++  "L4.1 pred (3, 1) (2,) (1, 1)",
++  "L4.1 (3, 1) (2,)",
++  "L4.1 pred (3, 1) (1,) (1, 1)",
++  "L4.1 (3, 1) (1,)",
++  "L4.1 (3, 1) (3, 1)",
++  "L4.1 (3, 1) (2, 1)",
++  "L4.1 pred (2, 1) () (0, 0)",
++  "L4.1 pred (2, 1) () (1, 1)",
++  "L4.1 (2, 1) ()",
++  "L4.1 pred (2, 1) (2,) (1, 1)",
++  "L4.1 (2, 1) (2,)",
++  "L4.1 pred (2, 1) (1,) (1, 1)",
++  "L4.1 (2, 1) (1,)",
++  "L4.1 (2, 1) (2, 1)",
++  "L4.1 pred (4, 3, 2) () (0, 0)",
++  "L4.1 pred (4, 3, 2) () (1, 1)",
++  "L4.1 pred (4, 3, 2) () (2, 2)",
++  "L4.1 (4, 3, 2) ()",
++  "L4.1 pred (4, 3, 2) (4,) (1, 1)",
++  "L4.1 pred (4, 3, 2) (4,) (2, 2)",
++  "L4.1 (4, 3, 2) (4,)",
++  "L4.1 pred (4, 3, 2) (3,) (1, 1)",
++  "L4.1 pred (4, 3, 2) (3,) (2, 2)",
++  "L4.1 (4, 3, 2) (3,)",
++  "L4.1 pred (4, 3, 2) (2,) (1, 1)",
++  "L4.1 pred (4, 3, 2) (2,) (2, 2)",
++  "L4.1 (4, 3, 2) (2,)",
++  "L4.1 pred (4, 3, 2) (1,) (1, 1)",
++  "L4.1 pred (4, 3, 2) (1,) (2, 2)",
++  "L4.1 (4, 3, 2) (1,)",
++  "L4.1 pred (4, 3, 2) (4, 3) (2, 2)",
++  "L4.1 (4, 3, 2) (4, 3)",
++  "L4.1 pred (4, 3, 2) (4, 2) (2, 2)",
++  "L4.1 (4, 3, 2) (4, 2)",
++  "L4.1 pred (4, 3, 2) (4, 1) (2, 2)",
++  "L4.1 (4, 3, 2) (4, 1)",
++  "L4.1 pred (4, 3, 2) (3, 2) (2, 2)",
++  "L4.1 (4, 3, 2) (3, 2)",
++  "L4.1 pred (4, 3, 2) (3, 1) (2, 2)",
++  "L4.1 (4, 3, 2) (3, 1)",
++  "L4.1 pred (4, 3, 2) (2, 1) (2, 2)",
++  "L4.1 (4, 3, 2) (2, 1)",
++  "L4.1 (4, 3, 2) (4, 3, 2)",
++  "L4.1 (4, 3, 2) (4, 3, 1)",
++  "L4.1 (4, 3, 2) (4, 2, 1)",
++  "L4.1 (4, 3, 2) (3, 2, 1)",
++  "L4.1 pred (4, 3, 1) () (0, 0)",
++  "L4.1 pred (4, 3, 1) () (1, 1)",
++  "L4.1 pred (4, 3, 1) () (2, 2)",
++  "L4.1 (4, 3, 1) ()",
++  "L4.1 pred (4, 3, 1) (4,) (1, 1)",
++  "L4.1 pred (4, 3, 1) (4,) (2, 2)",
++  "L4.1 (4, 3, 1) (4,)",
++  "L4.1 pred (4, 3, 1) (3,) (1, 1)",
++  "L4.1 pred (4, 3, 1) (3,) (2, 2)",
++  "L4.1 (4, 3, 1) (3,)",
++  "L4.1 pred (4, 3, 1) (2,) (1, 1)",
++  "L4.1 pred (4, 3, 1) (2,) (2, 2)",
++  "L4.1 (4, 3, 1) (2,)",
++  "L4.1 pred (4, 3, 1) (1,) (1, 1)",
++  "L4.1 pred (4, 3, 1) (1,) (2, 2)",
++  "L4.1 (4, 3, 1) (1,)",
++  "L4.1 pred (4, 3, 1) (4, 3) (2, 2)",
++  "L4.1 (4, 3, 1) (4, 3)",
++  "L4.1 pred (4, 3, 1) (4, 2) (2, 2)",
++  "L4.1 (4, 3, 1) (4, 2)",
++  "L4.1 pred (4, 3, 1) (4, 1) (2, 2)",
++  "L4.1 (4, 3, 1) (4, 1)",
++  "L4.1 pred (4, 3, 1) (3, 2) (2, 2)",
++  "L4.1 (4, 3, 1) (3, 2)",
++  "L4.1 pred (4, 3, 1) (3, 1) (2, 2)",
++  "L4.1 (4, 3, 1) (3, 1)",
++  "L4.1 pred (4, 3, 1) (2, 1) (2, 2)",
++  "L4.1 (4, 3, 1) (2, 1)",
++  "L4.1 (4, 3, 1) (4, 3, 1)",
++  "L4.1 (4, 3, 1) (4, 2, 1)",
++  "L4.1 (4, 3, 1) (3, 2, 1)",
++  "L4.1 pred (4, 2, 1) () (0, 0)",
++  "L4.1 pred (4, 2, 1) () (1, 1)",
++  "L4.1 pred (4, 2, 1) () (2, 2)",
++  "L4.1 (4, 2, 1) ()",
++  "L4.1 pred (4, 2, 1) (4,) (1, 1)",
++  "L4.1 pred (4, 2, 1) (4,) (2, 2)",
++  "L4.1 (4, 2, 1) (4,)",
++  "L4.1 pred (4, 2, 1) (3,) (1, 1)",
++  "L4.1 pred (4, 2, 1) (3,) (2, 2)",
++  "L4.1 (4, 2, 1) (3,)",
++  "L4.1 pred (4, 2, 1) (2,) (1, 1)",
++  "L4.1 pred (4, 2, 1) (2,) (2, 2)",
++  "L4.1 (4, 2, 1) (2,)",
++  "L4.1 pred (4, 2, 1) (1,) (1, 1)",
++  "L4.1 pred (4, 2, 1) (1,) (2, 2)",
++  "L4.1 (4, 2, 1) (1,)",
++  "L4.1 pred (4, 2, 1) (4, 2) (2, 2)",
++  "L4.1 (4, 2, 1) (4, 2)",
++  "L4.1 pred (4, 2, 1) (4, 1) (2, 2)",
++  "L4.1 (4, 2, 1) (4, 1)",
++  "L4.1 pred (4, 2, 1) (3, 2) (2, 2)",
++  "L4.1 (4, 2, 1) (3, 2)",
++  "L4.1 pred (4, 2, 1) (3, 1) (2, 2)",
++  "L4.1 (4, 2, 1) (3, 1)",
++  "L4.1 pred (4, 2, 1) (2, 1) (2, 2)",
++  "L4.1 (4, 2, 1) (2, 1)",
++  "L4.1 (4, 2, 1) (4, 2, 1)",
++  "L4.1 (4, 2, 1) (3, 2, 1)",
++  "L4.1 pred (3, 2, 1) () (0, 0)",
++  "L4.1 pred (3, 2, 1) () (1, 1)",
++  "L4.1 pred (3, 2, 1) () (2, 2)",
++  "L4.1 (3, 2, 1) ()",
++  "L4.1 pred (3, 2, 1) (3,) (1, 1)",
++  "L4.1 pred (3, 2, 1) (3,) (2, 2)",
++  "L4.1 (3, 2, 1) (3,)",
++  "L4.1 pred (3, 2, 1) (2,) (1, 1)",
++  "L4.1 pred (3, 2, 1) (2,) (2, 2)",
++  "L4.1 (3, 2, 1) (2,)",
++  "L4.1 pred (3, 2, 1) (1,) (1, 1)",
++  "L4.1 pred (3, 2, 1) (1,) (2, 2)",
++  "L4.1 (3, 2, 1) (1,)",
++  "L4.1 pred (3, 2, 1) (3, 2) (2, 2)",
++  "L4.1 (3, 2, 1) (3, 2)",
++  "L4.1 pred (3, 2, 1) (3, 1) (2, 2)",
++  "L4.1 (3, 2, 1) (3, 1)",
++  "L4.1 pred (3, 2, 1) (2, 1) (2, 2)",
++  "L4.1 (3, 2, 1) (2, 1)",
++  "L4.1 (3, 2, 1) (3, 2, 1)",
++  "L4.1 pred (4, 3, 2, 1) () (0, 0)",
++  "L4.1 pred (4, 3, 2, 1) () (1, 1)",
++  "L4.1 pred (4, 3, 2, 1) () (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) () (3, 3)",
++  "L4.1 (4, 3, 2, 1) ()",
++  "L4.1 pred (4, 3, 2, 1) (4,) (1, 1)",
++  "L4.1 pred (4, 3, 2, 1) (4,) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (4,) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (4,)",
++  "L4.1 pred (4, 3, 2, 1) (3,) (1, 1)",
++  "L4.1 pred (4, 3, 2, 1) (3,) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (3,) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (3,)",
++  "L4.1 pred (4, 3, 2, 1) (2,) (1, 1)",
++  "L4.1 pred (4, 3, 2, 1) (2,) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (2,) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (2,)",
++  "L4.1 pred (4, 3, 2, 1) (1,) (1, 1)",
++  "L4.1 pred (4, 3, 2, 1) (1,) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (1,) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (1,)",
++  "L4.1 pred (4, 3, 2, 1) (4, 3) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (4, 3) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (4, 3)",
++  "L4.1 pred (4, 3, 2, 1) (4, 2) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (4, 2) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (4, 2)",
++  "L4.1 pred (4, 3, 2, 1) (4, 1) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (4, 1) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (4, 1)",
++  "L4.1 pred (4, 3, 2, 1) (3, 2) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (3, 2) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (3, 2)",
++  "L4.1 pred (4, 3, 2, 1) (3, 1) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (3, 1) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (3, 1)",
++  "L4.1 pred (4, 3, 2, 1) (2, 1) (2, 2)",
++  "L4.1 pred (4, 3, 2, 1) (2, 1) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (2, 1)",
++  "L4.1 pred (4, 3, 2, 1) (4, 3, 2) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (4, 3, 2)",
++  "L4.1 pred (4, 3, 2, 1) (4, 3, 1) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (4, 3, 1)",
++  "L4.1 pred (4, 3, 2, 1) (4, 2, 1) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (4, 2, 1)",
++  "L4.1 pred (4, 3, 2, 1) (3, 2, 1) (3, 3)",
++  "L4.1 (4, 3, 2, 1) (3, 2, 1)",
++  "L4.1 (4, 3, 2, 1) (4, 3, 2, 1)",
++  "(4.2) m1 (1,) j=0",
++  "(4.2) m1 (1,) j=1",
++  "(4.2) m1 (1,) j=2",
++  "(4.2) m1 (1,) j=3",
++  "(4.2) m2 (2,) j=0",
++  "(4.2) m2 (2,) j=1",
++  "(4.2) m2 (2,) j=2",
++  "(4.2) m2 (2,) j=3",
++  "(4.2) m2 (1,) j=0",
++  "(4.2) m2 (1,) j=1",
++  "(4.2) m2 (1,) j=2",
++  "(4.2) m2 (1,) j=3",
++  "(4.2) m2 (2, 1) j=0",
++  "(4.2) m2 (2, 1) j=1",
++  "(4.2) m2 (2, 1) j=2",
++  "(4.2) m2 (2, 1) j=3",
++  "Rem6.5 (2,)",
++  "Rem6.5 (2, 1)",
++  "(4.2) m3 (3,) j=0",
++  "(4.2) m3 (3,) j=1",
++  "(4.2) m3 (3,) j=2",
++  "(4.2) m3 (3,) j=3",
++  "(4.2) m3 (2,) j=0",
++  "(4.2) m3 (2,) j=1",
++  "(4.2) m3 (2,) j=2",
++  "(4.2) m3 (2,) j=3",
++  "(4.2) m3 (1,) j=0",
++  "(4.2) m3 (1,) j=1",
++  "(4.2) m3 (1,) j=2",
++  "(4.2) m3 (1,) j=3",
++  "(4.2) m3 (3, 2) j=0",
++  "(4.2) m3 (3, 2) j=1",
++  "(4.2) m3 (3, 2) j=2",
++  "(4.2) m3 (3, 2) j=3",
++  "(4.2) m3 (3, 1) j=0",
++  "(4.2) m3 (3, 1) j=1",
++  "(4.2) m3 (3, 1) j=2",
++  "(4.2) m3 (3, 1) j=3",
++  "(4.2) m3 (2, 1) j=0",
++  "(4.2) m3 (2, 1) j=1",
++  "(4.2) m3 (2, 1) j=2",
++  "(4.2) m3 (2, 1) j=3",
++  "(4.2) m3 (3, 2, 1) j=0",
++  "(4.2) m3 (3, 2, 1) j=1",
++  "(4.2) m3 (3, 2, 1) j=2",
++  "(4.2) m3 (3, 2, 1) j=3",
++  "Rem6.5 (3,)",
++  "Rem6.5 (2,)",
++  "Rem6.5 (3, 2)",
++  "Rem6.5 (3, 1)",
++  "Rem6.5 (2, 1)",
++  "Rem6.5 (3, 2, 1)",
++  "(4.2) m4 (4,) j=0",
++  "(4.2) m4 (4,) j=1",
++  "(4.2) m4 (4,) j=2",
++  "(4.2) m4 (4,) j=3",
++  "(4.2) m4 (3,) j=0",
++  "(4.2) m4 (3,) j=1",
++  "(4.2) m4 (3,) j=2",
++  "(4.2) m4 (3,) j=3",
++  "(4.2) m4 (2,) j=0",
++  "(4.2) m4 (2,) j=1",
++  "(4.2) m4 (2,) j=2",
++  "(4.2) m4 (2,) j=3",
++  "(4.2) m4 (1,) j=0",
++  "(4.2) m4 (1,) j=1",
++  "(4.2) m4 (1,) j=2",
++  "(4.2) m4 (1,) j=3",
++  "(4.2) m4 (4, 3) j=0",
++  "(4.2) m4 (4, 3) j=1",
++  "(4.2) m4 (4, 3) j=2",
++  "(4.2) m4 (4, 3) j=3",
++  "(4.2) m4 (4, 2) j=0",
++  "(4.2) m4 (4, 2) j=1",
++  "(4.2) m4 (4, 2) j=2",
++  "(4.2) m4 (4, 2) j=3",
++  "(4.2) m4 (4, 1) j=0",
++  "(4.2) m4 (4, 1) j=1",
++  "(4.2) m4 (4, 1) j=2",
++  "(4.2) m4 (4, 1) j=3",
++  "(4.2) m4 (3, 2) j=0",
++  "(4.2) m4 (3, 2) j=1",
++  "(4.2) m4 (3, 2) j=2",
++  "(4.2) m4 (3, 2) j=3",
++  "(4.2) m4 (3, 1) j=0",
++  "(4.2) m4 (3, 1) j=1",
++  "(4.2) m4 (3, 1) j=2",
++  "(4.2) m4 (3, 1) j=3",
++  "(4.2) m4 (2, 1) j=0",
++  "(4.2) m4 (2, 1) j=1",
++  "(4.2) m4 (2, 1) j=2",
++  "(4.2) m4 (2, 1) j=3",
++  "(4.2) m4 (4, 3, 2) j=0",
++  "(4.2) m4 (4, 3, 2) j=1",
++  "(4.2) m4 (4, 3, 2) j=2",
++  "(4.2) m4 (4, 3, 2) j=3",
++  "(4.2) m4 (4, 3, 1) j=0",
++  "(4.2) m4 (4, 3, 1) j=1",
++  "(4.2) m4 (4, 3, 1) j=2",
++  "(4.2) m4 (4, 3, 1) j=3",
++  "(4.2) m4 (4, 2, 1) j=0",
++  "(4.2) m4 (4, 2, 1) j=1",
++  "(4.2) m4 (4, 2, 1) j=2",
++  "(4.2) m4 (4, 2, 1) j=3",
++  "(4.2) m4 (3, 2, 1) j=0",
++  "(4.2) m4 (3, 2, 1) j=1",
++  "(4.2) m4 (3, 2, 1) j=2",
++  "(4.2) m4 (3, 2, 1) j=3",
++  "(4.2) m4 (4, 3, 2, 1) j=0",
++  "(4.2) m4 (4, 3, 2, 1) j=1",
++  "(4.2) m4 (4, 3, 2, 1) j=2",
++  "(4.2) m4 (4, 3, 2, 1) j=3",
++  "Rem6.5 (4,)",
++  "Rem6.5 (3,)",
++  "Rem6.5 (2,)",
++  "Rem6.5 (4, 3)",
++  "Rem6.5 (4, 2)",
++  "Rem6.5 (4, 1)",
++  "Rem6.5 (3, 2)",
++  "Rem6.5 (3, 1)",
++  "Rem6.5 (2, 1)",
++  "Rem6.5 (4, 3, 2)",
++  "Rem6.5 (4, 3, 1)",
++  "Rem6.5 (4, 2, 1)",
++  "Rem6.5 (3, 2, 1)",
++  "Rem6.5 (4, 3, 2, 1)",
++  "Rem4.4 example coefficients",
++  "control: parity-free count must NOT match",
++  "control: wrong H(-1/2) must NOT match"
++ ],
++ "fail": []
++}
+\ No newline at end of file
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check_result.json b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check_result.json
+new file mode 100644
+index 0000000..756539f
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/indep_check_result.json
+@@ -0,0 +1,1235 @@
++{
++ "checks": [
++  "m1 () polynomial (extra pts)",
++  "m1 (1,) polynomial (extra pts)",
++  "m1 () len(word)=|kappa|",
++  "m1 (1,) len(word)=|kappa|",
++  "m1 Thm1.1a (1,) j=0",
++  "m1 Thm1.1a (1,) j=1",
++  "m1 Thm1.1a (1,) j=2",
++  "m1 Thm1.1a (1,) j=3",
++  "m1 Thm1.1a (1,) j=4",
++  "m1 Thm1.1a (1,) j=5",
++  "m1 Thm1.1a (1,) j=6",
++  "m1 Thm1.1b (1,) j=1",
++  "m1 Thm1.1b (1,) j=2",
++  "m1 Thm1.1b (1,) j=3",
++  "m1 Thm1.1b (1,) j=4",
++  "m1 Thm1.1b (1,) j=5",
++  "m1 Thm1.1b (1,) j=6",
++  "m1 Thm1.4 (1,)",
++  "m1 Thm1.5 H(-1/2) (1,)",
++  "m1 Thm1.5i (1,) a=1",
++  "m1 Thm1.5ii (1,) a=1",
++  "m1 Thm1.5iii (1,) a=1",
++  "m1 Thm1.5i (1,) a=2",
++  "m1 Thm1.5ii (1,) a=2",
++  "m1 Thm1.5iii (1,) a=2",
++  "m1 Thm1.5i (1,) a=3",
++  "m1 Thm1.5ii (1,) a=3",
++  "m1 Thm1.5iii (1,) a=3",
++  "m1 Thm1.5i (1,) a=4",
++  "m1 Thm1.5ii (1,) a=4",
++  "m1 Thm1.5iii (1,) a=4",
++  "m1 Thm1.5i (1,) a=5",
++  "m1 Thm1.5ii (1,) a=5",
++  "m1 Thm1.5iii (1,) a=5",
++  "m1 Cor1.6 (1,) M=3",
++  "m1 Cor1.6 (1,) M=5",
++  "m1 Cor1.6 (1,) M=7",
++  "m1 Cor1.6 (1,) M=9",
++  "m1 L2.1a (1,) j=1",
++  "m1 L2.1a mono (1,) j=1",
++  "m1 L2.1a (1,) j=2",
++  "m1 L2.1a mono (1,) j=2",
++  "m1 L2.1a (1,) j=3",
++  "m1 L2.1a mono (1,) j=3",
++  "m1 L2.1a (1,) j=4",
++  "m1 L2.1a mono (1,) j=4",
++  "m1 Prop4.3 () x=1/2",
++  "m1 Prop4.3 () x=3/2",
++  "m1 Prop4.3 () x=5/2",
++  "m1 Prop4.3 () x=1",
++  "m1 Prop4.3 () x=2",
++  "m1 Prop4.3 () x=3",
++  "m1 Prop4.3 () x=-1/2",
++  "m1 Prop4.3 () x=-3",
++  "m1 Prop4.3 (1,) x=1/2",
++  "m1 Prop4.3 (1,) x=3/2",
++  "m1 Prop4.3 (1,) x=5/2",
++  "m1 Prop4.3 (1,) x=1",
++  "m1 Prop4.3 (1,) x=2",
++  "m1 Prop4.3 (1,) x=3",
++  "m1 Prop4.3 (1,) x=-1/2",
++  "m1 Prop4.3 (1,) x=-3",
++  "m2 () polynomial (extra pts)",
++  "m2 (2,) polynomial (extra pts)",
++  "m2 (1,) polynomial (extra pts)",
++  "m2 (2, 1) polynomial (extra pts)",
++  "m2 () len(word)=|kappa|",
++  "m2 (2,) len(word)=|kappa|",
++  "m2 (1,) len(word)=|kappa|",
++  "m2 (2, 1) len(word)=|kappa|",
++  "m2 Thm1.1a (2,) j=0",
++  "m2 Thm1.1a (2,) j=1",
++  "m2 Thm1.1a (2,) j=2",
++  "m2 Thm1.1a (2,) j=3",
++  "m2 Thm1.1a (2,) j=4",
++  "m2 Thm1.1a (2,) j=5",
++  "m2 Thm1.1b (2,) j=1",
++  "m2 Thm1.1b (2,) j=2",
++  "m2 Thm1.1b (2,) j=3",
++  "m2 Thm1.1b (2,) j=4",
++  "m2 Thm1.1b (2,) j=5",
++  "m2 Thm1.4 (2,)",
++  "m2 Thm1.5 H(-1/2) (2,)",
++  "m2 Thm1.5i (2,) a=1",
++  "m2 Thm1.5iii (2,) a=1",
++  "m2 Thm1.5i (2,) a=2",
++  "m2 Thm1.5ii (2,) a=2",
++  "m2 Thm1.5iii (2,) a=2",
++  "m2 Thm1.5i (2,) a=3",
++  "m2 Thm1.5ii (2,) a=3",
++  "m2 Thm1.5iii (2,) a=3",
++  "m2 Thm1.5i (2,) a=4",
++  "m2 Thm1.5ii (2,) a=4",
++  "m2 Thm1.5iii (2,) a=4",
++  "m2 Thm1.5i (2,) a=5",
++  "m2 Thm1.5ii (2,) a=5",
++  "m2 Thm1.5iii (2,) a=5",
++  "m2 Cor1.6 (2,) M=5",
++  "m2 Cor1.6 (2,) M=7",
++  "m2 Cor1.6 (2,) M=9",
++  "m2 Cor1.6 (2,) M=11",
++  "m2 Thm1.1a (1,) j=0",
++  "m2 Thm1.1a (1,) j=1",
++  "m2 Thm1.1a (1,) j=2",
++  "m2 Thm1.1a (1,) j=3",
++  "m2 Thm1.1a (1,) j=4",
++  "m2 Thm1.1a (1,) j=5",
++  "m2 Thm1.1b (1,) j=1",
++  "m2 Thm1.1b (1,) j=2",
++  "m2 Thm1.1b (1,) j=3",
++  "m2 Thm1.1b (1,) j=4",
++  "m2 Thm1.1b (1,) j=5",
++  "m2 Thm1.4 (1,)",
++  "m2 Thm1.5 H(-1/2) (1,)",
++  "m2 Thm1.5i (1,) a=1",
++  "m2 Thm1.5ii (1,) a=1",
++  "m2 Thm1.5iii (1,) a=1",
++  "m2 Thm1.5i (1,) a=2",
++  "m2 Thm1.5ii (1,) a=2",
++  "m2 Thm1.5iii (1,) a=2",
++  "m2 Thm1.5i (1,) a=3",
++  "m2 Thm1.5ii (1,) a=3",
++  "m2 Thm1.5iii (1,) a=3",
++  "m2 Thm1.5i (1,) a=4",
++  "m2 Thm1.5ii (1,) a=4",
++  "m2 Thm1.5iii (1,) a=4",
++  "m2 Thm1.5i (1,) a=5",
++  "m2 Thm1.5ii (1,) a=5",
++  "m2 Thm1.5iii (1,) a=5",
++  "m2 Cor1.6 (1,) M=5",
++  "m2 Cor1.6 (1,) M=7",
++  "m2 Cor1.6 (1,) M=9",
++  "m2 Cor1.6 (1,) M=11",
++  "m2 Thm1.1a (2, 1) j=0",
++  "m2 Thm1.1a (2, 1) j=1",
++  "m2 Thm1.1a (2, 1) j=2",
++  "m2 Thm1.1a (2, 1) j=3",
++  "m2 Thm1.1a (2, 1) j=4",
++  "m2 Thm1.1a (2, 1) j=5",
++  "m2 Thm1.1b (2, 1) j=1",
++  "m2 Thm1.1b (2, 1) j=2",
++  "m2 Thm1.1b (2, 1) j=3",
++  "m2 Thm1.1b (2, 1) j=4",
++  "m2 Thm1.1b (2, 1) j=5",
++  "m2 Thm1.4 (2, 1)",
++  "m2 Thm1.5 H(-1/2) (2, 1)",
++  "m2 Thm1.5i (2, 1) a=1",
++  "m2 Thm1.5i (2, 1) a=2",
++  "m2 Thm1.5ii (2, 1) a=2",
++  "m2 Thm1.5iii (2, 1) a=2",
++  "m2 Thm1.5i (2, 1) a=3",
++  "m2 Thm1.5ii (2, 1) a=3",
++  "m2 Thm1.5iii (2, 1) a=3",
++  "m2 Thm1.5i (2, 1) a=4",
++  "m2 Thm1.5ii (2, 1) a=4",
++  "m2 Thm1.5iii (2, 1) a=4",
++  "m2 Thm1.5i (2, 1) a=5",
++  "m2 Thm1.5ii (2, 1) a=5",
++  "m2 Thm1.5iii (2, 1) a=5",
++  "m2 Cor1.6 (2, 1) M=5",
++  "m2 Cor1.6 (2, 1) M=7",
++  "m2 Cor1.6 (2, 1) M=9",
++  "m2 Cor1.6 (2, 1) M=11",
++  "m2 L2.1a (2,) j=1",
++  "m2 L2.1a mono (2,) j=1",
++  "m2 L2.1a (2,) j=2",
++  "m2 L2.1a mono (2,) j=2",
++  "m2 L2.1a (2,) j=3",
++  "m2 L2.1a mono (2,) j=3",
++  "m2 L2.1a (2,) j=4",
++  "m2 L2.1a mono (2,) j=4",
++  "m2 L2.1a (1,) j=1",
++  "m2 L2.1a mono (1,) j=1",
++  "m2 L2.1a (1,) j=2",
++  "m2 L2.1a mono (1,) j=2",
++  "m2 L2.1a (1,) j=3",
++  "m2 L2.1a mono (1,) j=3",
++  "m2 L2.1a (1,) j=4",
++  "m2 L2.1a mono (1,) j=4",
++  "m2 L2.1a (2, 1) j=1",
++  "m2 L2.1a mono (2, 1) j=1",
++  "m2 L2.1a (2, 1) j=2",
++  "m2 L2.1a mono (2, 1) j=2",
++  "m2 L2.1a (2, 1) j=3",
++  "m2 L2.1a mono (2, 1) j=3",
++  "m2 L2.1a (2, 1) j=4",
++  "m2 L2.1a mono (2, 1) j=4",
++  "m2 Prop4.3 () x=1/2",
++  "m2 Prop4.3 () x=3/2",
++  "m2 Prop4.3 () x=5/2",
++  "m2 Prop4.3 () x=1",
++  "m2 Prop4.3 () x=2",
++  "m2 Prop4.3 () x=3",
++  "m2 Prop4.3 () x=-1/2",
++  "m2 Prop4.3 () x=-3",
++  "m2 Prop4.3 (2,) x=1/2",
++  "m2 Prop4.3 (2,) x=3/2",
++  "m2 Prop4.3 (2,) x=5/2",
++  "m2 Prop4.3 (2,) x=1",
++  "m2 Prop4.3 (2,) x=2",
++  "m2 Prop4.3 (2,) x=3",
++  "m2 Prop4.3 (2,) x=-1/2",
++  "m2 Prop4.3 (2,) x=-3",
++  "m2 Prop4.3 (1,) x=1/2",
++  "m2 Prop4.3 (1,) x=3/2",
++  "m2 Prop4.3 (1,) x=5/2",
++  "m2 Prop4.3 (1,) x=1",
++  "m2 Prop4.3 (1,) x=2",
++  "m2 Prop4.3 (1,) x=3",
++  "m2 Prop4.3 (1,) x=-1/2",
++  "m2 Prop4.3 (1,) x=-3",
++  "m2 Prop4.3 (2, 1) x=1/2",
++  "m2 Prop4.3 (2, 1) x=3/2",
++  "m2 Prop4.3 (2, 1) x=5/2",
++  "m2 Prop4.3 (2, 1) x=1",
++  "m2 Prop4.3 (2, 1) x=2",
++  "m2 Prop4.3 (2, 1) x=3",
++  "m2 Prop4.3 (2, 1) x=-1/2",
++  "m2 Prop4.3 (2, 1) x=-3",
++  "m3 () polynomial (extra pts)",
++  "m3 (3,) polynomial (extra pts)",
++  "m3 (2,) polynomial (extra pts)",
++  "m3 (1,) polynomial (extra pts)",
++  "m3 (3, 2) polynomial (extra pts)",
++  "m3 (3, 1) polynomial (extra pts)",
++  "m3 (2, 1) polynomial (extra pts)",
++  "m3 (3, 2, 1) polynomial (extra pts)",
++  "m3 () len(word)=|kappa|",
++  "m3 (3,) len(word)=|kappa|",
++  "m3 (2,) len(word)=|kappa|",
++  "m3 (1,) len(word)=|kappa|",
++  "m3 (3, 2) len(word)=|kappa|",
++  "m3 (3, 1) len(word)=|kappa|",
++  "m3 (2, 1) len(word)=|kappa|",
++  "m3 (3, 2, 1) len(word)=|kappa|",
++  "m3 Thm1.1a (3,) j=0",
++  "m3 Thm1.1a (3,) j=1",
++  "m3 Thm1.1a (3,) j=2",
++  "m3 Thm1.1a (3,) j=3",
++  "m3 Thm1.1a (3,) j=4",
++  "m3 Thm1.1b (3,) j=1",
++  "m3 Thm1.1b (3,) j=2",
++  "m3 Thm1.1b (3,) j=3",
++  "m3 Thm1.1b (3,) j=4",
++  "m3 Thm1.4 (3,)",
++  "m3 Thm1.5 H(-1/2) (3,)",
++  "m3 Thm1.5i (3,) a=1",
++  "m3 Thm1.5ii (3,) a=1",
++  "m3 Thm1.5iii (3,) a=1",
++  "m3 Thm1.5i (3,) a=2",
++  "m3 Thm1.5ii (3,) a=2",
++  "m3 Thm1.5iii (3,) a=2",
++  "m3 Thm1.5i (3,) a=3",
++  "m3 Thm1.5ii (3,) a=3",
++  "m3 Thm1.5iii (3,) a=3",
++  "m3 Thm1.5i (3,) a=4",
++  "m3 Thm1.5ii (3,) a=4",
++  "m3 Thm1.5iii (3,) a=4",
++  "m3 Thm1.5i (3,) a=5",
++  "m3 Thm1.5ii (3,) a=5",
++  "m3 Thm1.5iii (3,) a=5",
++  "m3 Cor1.6 (3,) M=7",
++  "m3 Cor1.6 (3,) M=9",
++  "m3 Cor1.6 (3,) M=11",
++  "m3 Cor1.6 (3,) M=13",
++  "m3 Thm1.1a (2,) j=0",
++  "m3 Thm1.1a (2,) j=1",
++  "m3 Thm1.1a (2,) j=2",
++  "m3 Thm1.1a (2,) j=3",
++  "m3 Thm1.1a (2,) j=4",
++  "m3 Thm1.1b (2,) j=1",
++  "m3 Thm1.1b (2,) j=2",
++  "m3 Thm1.1b (2,) j=3",
++  "m3 Thm1.1b (2,) j=4",
++  "m3 Thm1.4 (2,)",
++  "m3 Thm1.5 H(-1/2) (2,)",
++  "m3 Thm1.5i (2,) a=1",
++  "m3 Thm1.5iii (2,) a=1",
++  "m3 Thm1.5i (2,) a=2",
++  "m3 Thm1.5ii (2,) a=2",
++  "m3 Thm1.5iii (2,) a=2",
++  "m3 Thm1.5i (2,) a=3",
++  "m3 Thm1.5ii (2,) a=3",
++  "m3 Thm1.5iii (2,) a=3",
++  "m3 Thm1.5i (2,) a=4",
++  "m3 Thm1.5ii (2,) a=4",
++  "m3 Thm1.5iii (2,) a=4",
++  "m3 Thm1.5i (2,) a=5",
++  "m3 Thm1.5ii (2,) a=5",
++  "m3 Thm1.5iii (2,) a=5",
++  "m3 Cor1.6 (2,) M=7",
++  "m3 Cor1.6 (2,) M=9",
++  "m3 Cor1.6 (2,) M=11",
++  "m3 Cor1.6 (2,) M=13",
++  "m3 Thm1.1a (1,) j=0",
++  "m3 Thm1.1a (1,) j=1",
++  "m3 Thm1.1a (1,) j=2",
++  "m3 Thm1.1a (1,) j=3",
++  "m3 Thm1.1a (1,) j=4",
++  "m3 Thm1.1b (1,) j=1",
++  "m3 Thm1.1b (1,) j=2",
++  "m3 Thm1.1b (1,) j=3",
++  "m3 Thm1.1b (1,) j=4",
++  "m3 Thm1.4 (1,)",
++  "m3 Thm1.5 H(-1/2) (1,)",
++  "m3 Thm1.5i (1,) a=1",
++  "m3 Thm1.5ii (1,) a=1",
++  "m3 Thm1.5iii (1,) a=1",
++  "m3 Thm1.5i (1,) a=2",
++  "m3 Thm1.5ii (1,) a=2",
++  "m3 Thm1.5iii (1,) a=2",
++  "m3 Thm1.5i (1,) a=3",
++  "m3 Thm1.5ii (1,) a=3",
++  "m3 Thm1.5iii (1,) a=3",
++  "m3 Thm1.5i (1,) a=4",
++  "m3 Thm1.5ii (1,) a=4",
++  "m3 Thm1.5iii (1,) a=4",
++  "m3 Thm1.5i (1,) a=5",
++  "m3 Thm1.5ii (1,) a=5",
++  "m3 Thm1.5iii (1,) a=5",
++  "m3 Cor1.6 (1,) M=7",
++  "m3 Cor1.6 (1,) M=9",
++  "m3 Cor1.6 (1,) M=11",
++  "m3 Cor1.6 (1,) M=13",
++  "m3 Thm1.1a (3, 2) j=0",
++  "m3 Thm1.1a (3, 2) j=1",
++  "m3 Thm1.1a (3, 2) j=2",
++  "m3 Thm1.1a (3, 2) j=3",
++  "m3 Thm1.1a (3, 2) j=4",
++  "m3 Thm1.1b (3, 2) j=1",
++  "m3 Thm1.1b (3, 2) j=2",
++  "m3 Thm1.1b (3, 2) j=3",
++  "m3 Thm1.1b (3, 2) j=4",
++  "m3 Thm1.4 (3, 2)",
++  "m3 Thm1.5 H(-1/2) (3, 2)",
++  "m3 Thm1.5i (3, 2) a=1",
++  "m3 Thm1.5i (3, 2) a=2",
++  "m3 Thm1.5ii (3, 2) a=2",
++  "m3 Thm1.5iii (3, 2) a=2",
++  "m3 Thm1.5i (3, 2) a=3",
++  "m3 Thm1.5ii (3, 2) a=3",
++  "m3 Thm1.5iii (3, 2) a=3",
++  "m3 Thm1.5i (3, 2) a=4",
++  "m3 Thm1.5ii (3, 2) a=4",
++  "m3 Thm1.5iii (3, 2) a=4",
++  "m3 Thm1.5i (3, 2) a=5",
++  "m3 Thm1.5ii (3, 2) a=5",
++  "m3 Thm1.5iii (3, 2) a=5",
++  "m3 Cor1.6 (3, 2) M=7",
++  "m3 Cor1.6 (3, 2) M=9",
++  "m3 Cor1.6 (3, 2) M=11",
++  "m3 Cor1.6 (3, 2) M=13",
++  "m3 Thm1.1a (3, 1) j=0",
++  "m3 Thm1.1a (3, 1) j=1",
++  "m3 Thm1.1a (3, 1) j=2",
++  "m3 Thm1.1a (3, 1) j=3",
++  "m3 Thm1.1a (3, 1) j=4",
++  "m3 Thm1.1b (3, 1) j=1",
++  "m3 Thm1.1b (3, 1) j=2",
++  "m3 Thm1.1b (3, 1) j=3",
++  "m3 Thm1.1b (3, 1) j=4",
++  "m3 Thm1.4 (3, 1)",
++  "m3 Thm1.5 H(-1/2) (3, 1)",
++  "m3 Thm1.5i (3, 1) a=1",
++  "m3 Thm1.5i (3, 1) a=2",
++  "m3 Thm1.5ii (3, 1) a=2",
++  "m3 Thm1.5iii (3, 1) a=2",
++  "m3 Thm1.5i (3, 1) a=3",
++  "m3 Thm1.5ii (3, 1) a=3",
++  "m3 Thm1.5iii (3, 1) a=3",
++  "m3 Thm1.5i (3, 1) a=4",
++  "m3 Thm1.5ii (3, 1) a=4",
++  "m3 Thm1.5iii (3, 1) a=4",
++  "m3 Thm1.5i (3, 1) a=5",
++  "m3 Thm1.5ii (3, 1) a=5",
++  "m3 Thm1.5iii (3, 1) a=5",
++  "m3 Cor1.6 (3, 1) M=7",
++  "m3 Cor1.6 (3, 1) M=9",
++  "m3 Cor1.6 (3, 1) M=11",
++  "m3 Cor1.6 (3, 1) M=13",
++  "m3 Thm1.1a (2, 1) j=0",
++  "m3 Thm1.1a (2, 1) j=1",
++  "m3 Thm1.1a (2, 1) j=2",
++  "m3 Thm1.1a (2, 1) j=3",
++  "m3 Thm1.1a (2, 1) j=4",
++  "m3 Thm1.1b (2, 1) j=1",
++  "m3 Thm1.1b (2, 1) j=2",
++  "m3 Thm1.1b (2, 1) j=3",
++  "m3 Thm1.1b (2, 1) j=4",
++  "m3 Thm1.4 (2, 1)",
++  "m3 Thm1.5 H(-1/2) (2, 1)",
++  "m3 Thm1.5i (2, 1) a=1",
++  "m3 Thm1.5i (2, 1) a=2",
++  "m3 Thm1.5ii (2, 1) a=2",
++  "m3 Thm1.5iii (2, 1) a=2",
++  "m3 Thm1.5i (2, 1) a=3",
++  "m3 Thm1.5ii (2, 1) a=3",
++  "m3 Thm1.5iii (2, 1) a=3",
++  "m3 Thm1.5i (2, 1) a=4",
++  "m3 Thm1.5ii (2, 1) a=4",
++  "m3 Thm1.5iii (2, 1) a=4",
++  "m3 Thm1.5i (2, 1) a=5",
++  "m3 Thm1.5ii (2, 1) a=5",
++  "m3 Thm1.5iii (2, 1) a=5",
++  "m3 Cor1.6 (2, 1) M=7",
++  "m3 Cor1.6 (2, 1) M=9",
++  "m3 Cor1.6 (2, 1) M=11",
++  "m3 Cor1.6 (2, 1) M=13",
++  "m3 Thm1.1a (3, 2, 1) j=0",
++  "m3 Thm1.1a (3, 2, 1) j=1",
++  "m3 Thm1.1a (3, 2, 1) j=2",
++  "m3 Thm1.1a (3, 2, 1) j=3",
++  "m3 Thm1.1a (3, 2, 1) j=4",
++  "m3 Thm1.1b (3, 2, 1) j=1",
++  "m3 Thm1.1b (3, 2, 1) j=2",
++  "m3 Thm1.1b (3, 2, 1) j=3",
++  "m3 Thm1.1b (3, 2, 1) j=4",
++  "m3 Thm1.4 (3, 2, 1)",
++  "m3 Thm1.5 H(-1/2) (3, 2, 1)",
++  "m3 Thm1.5i (3, 2, 1) a=1",
++  "m3 Thm1.5i (3, 2, 1) a=2",
++  "m3 Thm1.5i (3, 2, 1) a=3",
++  "m3 Thm1.5ii (3, 2, 1) a=3",
++  "m3 Thm1.5iii (3, 2, 1) a=3",
++  "m3 Thm1.5i (3, 2, 1) a=4",
++  "m3 Thm1.5ii (3, 2, 1) a=4",
++  "m3 Thm1.5iii (3, 2, 1) a=4",
++  "m3 Thm1.5i (3, 2, 1) a=5",
++  "m3 Thm1.5ii (3, 2, 1) a=5",
++  "m3 Thm1.5iii (3, 2, 1) a=5",
++  "m3 Cor1.6 (3, 2, 1) M=7",
++  "m3 Cor1.6 (3, 2, 1) M=9",
++  "m3 Cor1.6 (3, 2, 1) M=11",
++  "m3 Cor1.6 (3, 2, 1) M=13",
++  "m3 L2.1a (3,) j=1",
++  "m3 L2.1a mono (3,) j=1",
++  "m3 L2.1a (3,) j=2",
++  "m3 L2.1a mono (3,) j=2",
++  "m3 L2.1a (3,) j=3",
++  "m3 L2.1a mono (3,) j=3",
++  "m3 L2.1a (3,) j=4",
++  "m3 L2.1a mono (3,) j=4",
++  "m3 L2.1a (2,) j=1",
++  "m3 L2.1a mono (2,) j=1",
++  "m3 L2.1a (2,) j=2",
++  "m3 L2.1a mono (2,) j=2",
++  "m3 L2.1a (2,) j=3",
++  "m3 L2.1a mono (2,) j=3",
++  "m3 L2.1a (2,) j=4",
++  "m3 L2.1a mono (2,) j=4",
++  "m3 L2.1a (1,) j=1",
++  "m3 L2.1a mono (1,) j=1",
++  "m3 L2.1a (1,) j=2",
++  "m3 L2.1a mono (1,) j=2",
++  "m3 L2.1a (1,) j=3",
++  "m3 L2.1a mono (1,) j=3",
++  "m3 L2.1a (1,) j=4",
++  "m3 L2.1a mono (1,) j=4",
++  "m3 L2.1a (3, 2) j=1",
++  "m3 L2.1a mono (3, 2) j=1",
++  "m3 L2.1a (3, 2) j=2",
++  "m3 L2.1a mono (3, 2) j=2",
++  "m3 L2.1a (3, 2) j=3",
++  "m3 L2.1a mono (3, 2) j=3",
++  "m3 L2.1a (3, 2) j=4",
++  "m3 L2.1a mono (3, 2) j=4",
++  "m3 L2.1a (3, 1) j=1",
++  "m3 L2.1a mono (3, 1) j=1",
++  "m3 L2.1a (3, 1) j=2",
++  "m3 L2.1a mono (3, 1) j=2",
++  "m3 L2.1a (3, 1) j=3",
++  "m3 L2.1a mono (3, 1) j=3",
++  "m3 L2.1a (3, 1) j=4",
++  "m3 L2.1a mono (3, 1) j=4",
++  "m3 L2.1a (2, 1) j=1",
++  "m3 L2.1a mono (2, 1) j=1",
++  "m3 L2.1a (2, 1) j=2",
++  "m3 L2.1a mono (2, 1) j=2",
++  "m3 L2.1a (2, 1) j=3",
++  "m3 L2.1a mono (2, 1) j=3",
++  "m3 L2.1a (2, 1) j=4",
++  "m3 L2.1a mono (2, 1) j=4",
++  "m3 L2.1a (3, 2, 1) j=1",
++  "m3 L2.1a mono (3, 2, 1) j=1",
++  "m3 L2.1a (3, 2, 1) j=2",
++  "m3 L2.1a mono (3, 2, 1) j=2",
++  "m3 L2.1a (3, 2, 1) j=3",
++  "m3 L2.1a mono (3, 2, 1) j=3",
++  "m3 L2.1a (3, 2, 1) j=4",
++  "m3 L2.1a mono (3, 2, 1) j=4",
++  "m3 Prop4.3 () x=1/2",
++  "m3 Prop4.3 () x=3/2",
++  "m3 Prop4.3 () x=5/2",
++  "m3 Prop4.3 () x=1",
++  "m3 Prop4.3 () x=2",
++  "m3 Prop4.3 () x=3",
++  "m3 Prop4.3 () x=-1/2",
++  "m3 Prop4.3 () x=-3",
++  "m3 Prop4.3 (3,) x=1/2",
++  "m3 Prop4.3 (3,) x=3/2",
++  "m3 Prop4.3 (3,) x=5/2",
++  "m3 Prop4.3 (3,) x=1",
++  "m3 Prop4.3 (3,) x=2",
++  "m3 Prop4.3 (3,) x=3",
++  "m3 Prop4.3 (3,) x=-1/2",
++  "m3 Prop4.3 (3,) x=-3",
++  "m3 Prop4.3 (2,) x=1/2",
++  "m3 Prop4.3 (2,) x=3/2",
++  "m3 Prop4.3 (2,) x=5/2",
++  "m3 Prop4.3 (2,) x=1",
++  "m3 Prop4.3 (2,) x=2",
++  "m3 Prop4.3 (2,) x=3",
++  "m3 Prop4.3 (2,) x=-1/2",
++  "m3 Prop4.3 (2,) x=-3",
++  "m3 Prop4.3 (1,) x=1/2",
++  "m3 Prop4.3 (1,) x=3/2",
++  "m3 Prop4.3 (1,) x=5/2",
++  "m3 Prop4.3 (1,) x=1",
++  "m3 Prop4.3 (1,) x=2",
++  "m3 Prop4.3 (1,) x=3",
++  "m3 Prop4.3 (1,) x=-1/2",
++  "m3 Prop4.3 (1,) x=-3",
++  "m3 Prop4.3 (3, 2) x=1/2",
++  "m3 Prop4.3 (3, 2) x=3/2",
++  "m3 Prop4.3 (3, 2) x=5/2",
++  "m3 Prop4.3 (3, 2) x=1",
++  "m3 Prop4.3 (3, 2) x=2",
++  "m3 Prop4.3 (3, 2) x=3",
++  "m3 Prop4.3 (3, 2) x=-1/2",
++  "m3 Prop4.3 (3, 2) x=-3",
++  "m3 Prop4.3 (3, 1) x=1/2",
++  "m3 Prop4.3 (3, 1) x=3/2",
++  "m3 Prop4.3 (3, 1) x=5/2",
++  "m3 Prop4.3 (3, 1) x=1",
++  "m3 Prop4.3 (3, 1) x=2",
++  "m3 Prop4.3 (3, 1) x=3",
++  "m3 Prop4.3 (3, 1) x=-1/2",
++  "m3 Prop4.3 (3, 1) x=-3",
++  "m3 Prop4.3 (2, 1) x=1/2",
++  "m3 Prop4.3 (2, 1) x=3/2",
++  "m3 Prop4.3 (2, 1) x=5/2",
++  "m3 Prop4.3 (2, 1) x=1",
++  "m3 Prop4.3 (2, 1) x=2",
++  "m3 Prop4.3 (2, 1) x=3",
++  "m3 Prop4.3 (2, 1) x=-1/2",
++  "m3 Prop4.3 (2, 1) x=-3",
++  "m3 Prop4.3 (3, 2, 1) x=1/2",
++  "m3 Prop4.3 (3, 2, 1) x=3/2",
++  "m3 Prop4.3 (3, 2, 1) x=5/2",
++  "m3 Prop4.3 (3, 2, 1) x=1",
++  "m3 Prop4.3 (3, 2, 1) x=2",
++  "m3 Prop4.3 (3, 2, 1) x=3",
++  "m3 Prop4.3 (3, 2, 1) x=-1/2",
++  "m3 Prop4.3 (3, 2, 1) x=-3",
++  "m4 () polynomial (extra pts)",
++  "m4 (4,) polynomial (extra pts)",
++  "m4 (3,) polynomial (extra pts)",
++  "m4 (2,) polynomial (extra pts)",
++  "m4 (1,) polynomial (extra pts)",
++  "m4 (4, 3) polynomial (extra pts)",
++  "m4 (4, 2) polynomial (extra pts)",
++  "m4 (4, 1) polynomial (extra pts)",
++  "m4 (3, 2) polynomial (extra pts)",
++  "m4 (3, 1) polynomial (extra pts)",
++  "m4 (2, 1) polynomial (extra pts)",
++  "m4 (4, 3, 2) polynomial (extra pts)",
++  "m4 (4, 3, 1) polynomial (extra pts)",
++  "m4 (4, 2, 1) polynomial (extra pts)",
++  "m4 (3, 2, 1) polynomial (extra pts)",
++  "m4 (4, 3, 2, 1) polynomial (extra pts)",
++  "m4 () len(word)=|kappa|",
++  "m4 (4,) len(word)=|kappa|",
++  "m4 (3,) len(word)=|kappa|",
++  "m4 (2,) len(word)=|kappa|",
++  "m4 (1,) len(word)=|kappa|",
++  "m4 (4, 3) len(word)=|kappa|",
++  "m4 (4, 2) len(word)=|kappa|",
++  "m4 (4, 1) len(word)=|kappa|",
++  "m4 (3, 2) len(word)=|kappa|",
++  "m4 (3, 1) len(word)=|kappa|",
++  "m4 (2, 1) len(word)=|kappa|",
++  "m4 (4, 3, 2) len(word)=|kappa|",
++  "m4 (4, 3, 1) len(word)=|kappa|",
++  "m4 (4, 2, 1) len(word)=|kappa|",
++  "m4 (3, 2, 1) len(word)=|kappa|",
++  "m4 (4, 3, 2, 1) len(word)=|kappa|",
++  "m4 Thm1.1a (4,) j=0",
++  "m4 Thm1.1a (4,) j=1",
++  "m4 Thm1.1a (4,) j=2",
++  "m4 Thm1.1a (4,) j=3",
++  "m4 Thm1.1b (4,) j=1",
++  "m4 Thm1.1b (4,) j=2",
++  "m4 Thm1.1b (4,) j=3",
++  "m4 Thm1.4 (4,)",
++  "m4 Thm1.5 H(-1/2) (4,)",
++  "m4 Thm1.5i (4,) a=1",
++  "m4 Thm1.5ii (4,) a=1",
++  "m4 Thm1.5iii (4,) a=1",
++  "m4 Thm1.5i (4,) a=2",
++  "m4 Thm1.5iii (4,) a=2",
++  "m4 Thm1.5i (4,) a=3",
++  "m4 Thm1.5ii (4,) a=3",
++  "m4 Thm1.5iii (4,) a=3",
++  "m4 Thm1.5i (4,) a=4",
++  "m4 Thm1.5ii (4,) a=4",
++  "m4 Thm1.5iii (4,) a=4",
++  "m4 Thm1.5i (4,) a=5",
++  "m4 Thm1.5ii (4,) a=5",
++  "m4 Thm1.5iii (4,) a=5",
++  "m4 Cor1.6 (4,) M=9",
++  "m4 Cor1.6 (4,) M=11",
++  "m4 Cor1.6 (4,) M=13",
++  "m4 Cor1.6 (4,) M=15",
++  "m4 Thm1.1a (3,) j=0",
++  "m4 Thm1.1a (3,) j=1",
++  "m4 Thm1.1a (3,) j=2",
++  "m4 Thm1.1a (3,) j=3",
++  "m4 Thm1.1b (3,) j=1",
++  "m4 Thm1.1b (3,) j=2",
++  "m4 Thm1.1b (3,) j=3",
++  "m4 Thm1.4 (3,)",
++  "m4 Thm1.5 H(-1/2) (3,)",
++  "m4 Thm1.5i (3,) a=1",
++  "m4 Thm1.5ii (3,) a=1",
++  "m4 Thm1.5iii (3,) a=1",
++  "m4 Thm1.5i (3,) a=2",
++  "m4 Thm1.5ii (3,) a=2",
++  "m4 Thm1.5iii (3,) a=2",
++  "m4 Thm1.5i (3,) a=3",
++  "m4 Thm1.5ii (3,) a=3",
++  "m4 Thm1.5iii (3,) a=3",
++  "m4 Thm1.5i (3,) a=4",
++  "m4 Thm1.5ii (3,) a=4",
++  "m4 Thm1.5iii (3,) a=4",
++  "m4 Thm1.5i (3,) a=5",
++  "m4 Thm1.5ii (3,) a=5",
++  "m4 Thm1.5iii (3,) a=5",
++  "m4 Cor1.6 (3,) M=9",
++  "m4 Cor1.6 (3,) M=11",
++  "m4 Cor1.6 (3,) M=13",
++  "m4 Cor1.6 (3,) M=15",
++  "m4 Thm1.1a (2,) j=0",
++  "m4 Thm1.1a (2,) j=1",
++  "m4 Thm1.1a (2,) j=2",
++  "m4 Thm1.1a (2,) j=3",
++  "m4 Thm1.1b (2,) j=1",
++  "m4 Thm1.1b (2,) j=2",
++  "m4 Thm1.1b (2,) j=3",
++  "m4 Thm1.4 (2,)",
++  "m4 Thm1.5 H(-1/2) (2,)",
++  "m4 Thm1.5i (2,) a=1",
++  "m4 Thm1.5iii (2,) a=1",
++  "m4 Thm1.5i (2,) a=2",
++  "m4 Thm1.5ii (2,) a=2",
++  "m4 Thm1.5iii (2,) a=2",
++  "m4 Thm1.5i (2,) a=3",
++  "m4 Thm1.5ii (2,) a=3",
++  "m4 Thm1.5iii (2,) a=3",
++  "m4 Thm1.5i (2,) a=4",
++  "m4 Thm1.5ii (2,) a=4",
++  "m4 Thm1.5iii (2,) a=4",
++  "m4 Thm1.5i (2,) a=5",
++  "m4 Thm1.5ii (2,) a=5",
++  "m4 Thm1.5iii (2,) a=5",
++  "m4 Cor1.6 (2,) M=9",
++  "m4 Cor1.6 (2,) M=11",
++  "m4 Cor1.6 (2,) M=13",
++  "m4 Cor1.6 (2,) M=15",
++  "m4 Thm1.1a (1,) j=0",
++  "m4 Thm1.1a (1,) j=1",
++  "m4 Thm1.1a (1,) j=2",
++  "m4 Thm1.1a (1,) j=3",
++  "m4 Thm1.1b (1,) j=1",
++  "m4 Thm1.1b (1,) j=2",
++  "m4 Thm1.1b (1,) j=3",
++  "m4 Thm1.4 (1,)",
++  "m4 Thm1.5 H(-1/2) (1,)",
++  "m4 Thm1.5i (1,) a=1",
++  "m4 Thm1.5ii (1,) a=1",
++  "m4 Thm1.5iii (1,) a=1",
++  "m4 Thm1.5i (1,) a=2",
++  "m4 Thm1.5ii (1,) a=2",
++  "m4 Thm1.5iii (1,) a=2",
++  "m4 Thm1.5i (1,) a=3",
++  "m4 Thm1.5ii (1,) a=3",
++  "m4 Thm1.5iii (1,) a=3",
++  "m4 Thm1.5i (1,) a=4",
++  "m4 Thm1.5ii (1,) a=4",
++  "m4 Thm1.5iii (1,) a=4",
++  "m4 Thm1.5i (1,) a=5",
++  "m4 Thm1.5ii (1,) a=5",
++  "m4 Thm1.5iii (1,) a=5",
++  "m4 Cor1.6 (1,) M=9",
++  "m4 Cor1.6 (1,) M=11",
++  "m4 Cor1.6 (1,) M=13",
++  "m4 Cor1.6 (1,) M=15",
++  "m4 Thm1.1a (4, 3) j=0",
++  "m4 Thm1.1a (4, 3) j=1",
++  "m4 Thm1.1a (4, 3) j=2",
++  "m4 Thm1.1a (4, 3) j=3",
++  "m4 Thm1.1b (4, 3) j=1",
++  "m4 Thm1.1b (4, 3) j=2",
++  "m4 Thm1.1b (4, 3) j=3",
++  "m4 Thm1.4 (4, 3)",
++  "m4 Thm1.5 H(-1/2) (4, 3)",
++  "m4 Thm1.5i (4, 3) a=1",
++  "m4 Thm1.5i (4, 3) a=2",
++  "m4 Thm1.5i (4, 3) a=3",
++  "m4 Thm1.5ii (4, 3) a=3",
++  "m4 Thm1.5iii (4, 3) a=3",
++  "m4 Thm1.5i (4, 3) a=4",
++  "m4 Thm1.5ii (4, 3) a=4",
++  "m4 Thm1.5iii (4, 3) a=4",
++  "m4 Thm1.5i (4, 3) a=5",
++  "m4 Thm1.5ii (4, 3) a=5",
++  "m4 Thm1.5iii (4, 3) a=5",
++  "m4 Cor1.6 (4, 3) M=9",
++  "m4 Cor1.6 (4, 3) M=11",
++  "m4 Cor1.6 (4, 3) M=13",
++  "m4 Cor1.6 (4, 3) M=15",
++  "m4 Thm1.1a (4, 2) j=0",
++  "m4 Thm1.1a (4, 2) j=1",
++  "m4 Thm1.1a (4, 2) j=2",
++  "m4 Thm1.1a (4, 2) j=3",
++  "m4 Thm1.1b (4, 2) j=1",
++  "m4 Thm1.1b (4, 2) j=2",
++  "m4 Thm1.1b (4, 2) j=3",
++  "m4 Thm1.4 (4, 2)",
++  "m4 Thm1.5 H(-1/2) (4, 2)",
++  "m4 Thm1.5i (4, 2) a=1",
++  "m4 Thm1.5i (4, 2) a=2",
++  "m4 Thm1.5iii (4, 2) a=2",
++  "m4 Thm1.5i (4, 2) a=3",
++  "m4 Thm1.5ii (4, 2) a=3",
++  "m4 Thm1.5iii (4, 2) a=3",
++  "m4 Thm1.5i (4, 2) a=4",
++  "m4 Thm1.5ii (4, 2) a=4",
++  "m4 Thm1.5iii (4, 2) a=4",
++  "m4 Thm1.5i (4, 2) a=5",
++  "m4 Thm1.5ii (4, 2) a=5",
++  "m4 Thm1.5iii (4, 2) a=5",
++  "m4 Cor1.6 (4, 2) M=9",
++  "m4 Cor1.6 (4, 2) M=11",
++  "m4 Cor1.6 (4, 2) M=13",
++  "m4 Cor1.6 (4, 2) M=15",
++  "m4 Thm1.1a (4, 1) j=0",
++  "m4 Thm1.1a (4, 1) j=1",
++  "m4 Thm1.1a (4, 1) j=2",
++  "m4 Thm1.1a (4, 1) j=3",
++  "m4 Thm1.1b (4, 1) j=1",
++  "m4 Thm1.1b (4, 1) j=2",
++  "m4 Thm1.1b (4, 1) j=3",
++  "m4 Thm1.4 (4, 1)",
++  "m4 Thm1.5 H(-1/2) (4, 1)",
++  "m4 Thm1.5i (4, 1) a=1",
++  "m4 Thm1.5i (4, 1) a=2",
++  "m4 Thm1.5iii (4, 1) a=2",
++  "m4 Thm1.5i (4, 1) a=3",
++  "m4 Thm1.5ii (4, 1) a=3",
++  "m4 Thm1.5iii (4, 1) a=3",
++  "m4 Thm1.5i (4, 1) a=4",
++  "m4 Thm1.5ii (4, 1) a=4",
++  "m4 Thm1.5iii (4, 1) a=4",
++  "m4 Thm1.5i (4, 1) a=5",
++  "m4 Thm1.5ii (4, 1) a=5",
++  "m4 Thm1.5iii (4, 1) a=5",
++  "m4 Cor1.6 (4, 1) M=9",
++  "m4 Cor1.6 (4, 1) M=11",
++  "m4 Cor1.6 (4, 1) M=13",
++  "m4 Cor1.6 (4, 1) M=15",
++  "m4 Thm1.1a (3, 2) j=0",
++  "m4 Thm1.1a (3, 2) j=1",
++  "m4 Thm1.1a (3, 2) j=2",
++  "m4 Thm1.1a (3, 2) j=3",
++  "m4 Thm1.1b (3, 2) j=1",
++  "m4 Thm1.1b (3, 2) j=2",
++  "m4 Thm1.1b (3, 2) j=3",
++  "m4 Thm1.4 (3, 2)",
++  "m4 Thm1.5 H(-1/2) (3, 2)",
++  "m4 Thm1.5i (3, 2) a=1",
++  "m4 Thm1.5i (3, 2) a=2",
++  "m4 Thm1.5ii (3, 2) a=2",
++  "m4 Thm1.5iii (3, 2) a=2",
++  "m4 Thm1.5i (3, 2) a=3",
++  "m4 Thm1.5ii (3, 2) a=3",
++  "m4 Thm1.5iii (3, 2) a=3",
++  "m4 Thm1.5i (3, 2) a=4",
++  "m4 Thm1.5ii (3, 2) a=4",
++  "m4 Thm1.5iii (3, 2) a=4",
++  "m4 Thm1.5i (3, 2) a=5",
++  "m4 Thm1.5ii (3, 2) a=5",
++  "m4 Thm1.5iii (3, 2) a=5",
++  "m4 Cor1.6 (3, 2) M=9",
++  "m4 Cor1.6 (3, 2) M=11",
++  "m4 Cor1.6 (3, 2) M=13",
++  "m4 Cor1.6 (3, 2) M=15",
++  "m4 Thm1.1a (3, 1) j=0",
++  "m4 Thm1.1a (3, 1) j=1",
++  "m4 Thm1.1a (3, 1) j=2",
++  "m4 Thm1.1a (3, 1) j=3",
++  "m4 Thm1.1b (3, 1) j=1",
++  "m4 Thm1.1b (3, 1) j=2",
++  "m4 Thm1.1b (3, 1) j=3",
++  "m4 Thm1.4 (3, 1)",
++  "m4 Thm1.5 H(-1/2) (3, 1)",
++  "m4 Thm1.5i (3, 1) a=1",
++  "m4 Thm1.5i (3, 1) a=2",
++  "m4 Thm1.5ii (3, 1) a=2",
++  "m4 Thm1.5iii (3, 1) a=2",
++  "m4 Thm1.5i (3, 1) a=3",
++  "m4 Thm1.5ii (3, 1) a=3",
++  "m4 Thm1.5iii (3, 1) a=3",
++  "m4 Thm1.5i (3, 1) a=4",
++  "m4 Thm1.5ii (3, 1) a=4",
++  "m4 Thm1.5iii (3, 1) a=4",
++  "m4 Thm1.5i (3, 1) a=5",
++  "m4 Thm1.5ii (3, 1) a=5",
++  "m4 Thm1.5iii (3, 1) a=5",
++  "m4 Cor1.6 (3, 1) M=9",
++  "m4 Cor1.6 (3, 1) M=11",
++  "m4 Cor1.6 (3, 1) M=13",
++  "m4 Cor1.6 (3, 1) M=15",
++  "m4 Thm1.1a (2, 1) j=0",
++  "m4 Thm1.1a (2, 1) j=1",
++  "m4 Thm1.1a (2, 1) j=2",
++  "m4 Thm1.1a (2, 1) j=3",
++  "m4 Thm1.1b (2, 1) j=1",
++  "m4 Thm1.1b (2, 1) j=2",
++  "m4 Thm1.1b (2, 1) j=3",
++  "m4 Thm1.4 (2, 1)",
++  "m4 Thm1.5 H(-1/2) (2, 1)",
++  "m4 Thm1.5i (2, 1) a=1",
++  "m4 Thm1.5i (2, 1) a=2",
++  "m4 Thm1.5ii (2, 1) a=2",
++  "m4 Thm1.5iii (2, 1) a=2",
++  "m4 Thm1.5i (2, 1) a=3",
++  "m4 Thm1.5ii (2, 1) a=3",
++  "m4 Thm1.5iii (2, 1) a=3",
++  "m4 Thm1.5i (2, 1) a=4",
++  "m4 Thm1.5ii (2, 1) a=4",
++  "m4 Thm1.5iii (2, 1) a=4",
++  "m4 Thm1.5i (2, 1) a=5",
++  "m4 Thm1.5ii (2, 1) a=5",
++  "m4 Thm1.5iii (2, 1) a=5",
++  "m4 Cor1.6 (2, 1) M=9",
++  "m4 Cor1.6 (2, 1) M=11",
++  "m4 Cor1.6 (2, 1) M=13",
++  "m4 Cor1.6 (2, 1) M=15",
++  "m4 Thm1.1a (4, 3, 2) j=0",
++  "m4 Thm1.1a (4, 3, 2) j=1",
++  "m4 Thm1.1a (4, 3, 2) j=2",
++  "m4 Thm1.1a (4, 3, 2) j=3",
++  "m4 Thm1.1b (4, 3, 2) j=1",
++  "m4 Thm1.1b (4, 3, 2) j=2",
++  "m4 Thm1.1b (4, 3, 2) j=3",
++  "m4 Thm1.4 (4, 3, 2)",
++  "m4 Thm1.5 H(-1/2) (4, 3, 2)",
++  "m4 Thm1.5i (4, 3, 2) a=1",
++  "m4 Thm1.5i (4, 3, 2) a=2",
++  "m4 Thm1.5i (4, 3, 2) a=3",
++  "m4 Thm1.5ii (4, 3, 2) a=3",
++  "m4 Thm1.5iii (4, 3, 2) a=3",
++  "m4 Thm1.5i (4, 3, 2) a=4",
++  "m4 Thm1.5ii (4, 3, 2) a=4",
++  "m4 Thm1.5iii (4, 3, 2) a=4",
++  "m4 Thm1.5i (4, 3, 2) a=5",
++  "m4 Thm1.5ii (4, 3, 2) a=5",
++  "m4 Thm1.5iii (4, 3, 2) a=5",
++  "m4 Cor1.6 (4, 3, 2) M=9",
++  "m4 Cor1.6 (4, 3, 2) M=11",
++  "m4 Cor1.6 (4, 3, 2) M=13",
++  "m4 Cor1.6 (4, 3, 2) M=15",
++  "m4 Thm1.1a (4, 3, 1) j=0",
++  "m4 Thm1.1a (4, 3, 1) j=1",
++  "m4 Thm1.1a (4, 3, 1) j=2",
++  "m4 Thm1.1a (4, 3, 1) j=3",
++  "m4 Thm1.1b (4, 3, 1) j=1",
++  "m4 Thm1.1b (4, 3, 1) j=2",
++  "m4 Thm1.1b (4, 3, 1) j=3",
++  "m4 Thm1.4 (4, 3, 1)",
++  "m4 Thm1.5 H(-1/2) (4, 3, 1)",
++  "m4 Thm1.5i (4, 3, 1) a=1",
++  "m4 Thm1.5i (4, 3, 1) a=2",
++  "m4 Thm1.5i (4, 3, 1) a=3",
++  "m4 Thm1.5ii (4, 3, 1) a=3",
++  "m4 Thm1.5iii (4, 3, 1) a=3",
++  "m4 Thm1.5i (4, 3, 1) a=4",
++  "m4 Thm1.5ii (4, 3, 1) a=4",
++  "m4 Thm1.5iii (4, 3, 1) a=4",
++  "m4 Thm1.5i (4, 3, 1) a=5",
++  "m4 Thm1.5ii (4, 3, 1) a=5",
++  "m4 Thm1.5iii (4, 3, 1) a=5",
++  "m4 Cor1.6 (4, 3, 1) M=9",
++  "m4 Cor1.6 (4, 3, 1) M=11",
++  "m4 Cor1.6 (4, 3, 1) M=13",
++  "m4 Cor1.6 (4, 3, 1) M=15",
++  "m4 Thm1.1a (4, 2, 1) j=0",
++  "m4 Thm1.1a (4, 2, 1) j=1",
++  "m4 Thm1.1a (4, 2, 1) j=2",
++  "m4 Thm1.1a (4, 2, 1) j=3",
++  "m4 Thm1.1b (4, 2, 1) j=1",
++  "m4 Thm1.1b (4, 2, 1) j=2",
++  "m4 Thm1.1b (4, 2, 1) j=3",
++  "m4 Thm1.4 (4, 2, 1)",
++  "m4 Thm1.5 H(-1/2) (4, 2, 1)",
++  "m4 Thm1.5i (4, 2, 1) a=1",
++  "m4 Thm1.5i (4, 2, 1) a=2",
++  "m4 Thm1.5i (4, 2, 1) a=3",
++  "m4 Thm1.5ii (4, 2, 1) a=3",
++  "m4 Thm1.5iii (4, 2, 1) a=3",
++  "m4 Thm1.5i (4, 2, 1) a=4",
++  "m4 Thm1.5ii (4, 2, 1) a=4",
++  "m4 Thm1.5iii (4, 2, 1) a=4",
++  "m4 Thm1.5i (4, 2, 1) a=5",
++  "m4 Thm1.5ii (4, 2, 1) a=5",
++  "m4 Thm1.5iii (4, 2, 1) a=5",
++  "m4 Cor1.6 (4, 2, 1) M=9",
++  "m4 Cor1.6 (4, 2, 1) M=11",
++  "m4 Cor1.6 (4, 2, 1) M=13",
++  "m4 Cor1.6 (4, 2, 1) M=15",
++  "m4 Thm1.1a (3, 2, 1) j=0",
++  "m4 Thm1.1a (3, 2, 1) j=1",
++  "m4 Thm1.1a (3, 2, 1) j=2",
++  "m4 Thm1.1a (3, 2, 1) j=3",
++  "m4 Thm1.1b (3, 2, 1) j=1",
++  "m4 Thm1.1b (3, 2, 1) j=2",
++  "m4 Thm1.1b (3, 2, 1) j=3",
++  "m4 Thm1.4 (3, 2, 1)",
++  "m4 Thm1.5 H(-1/2) (3, 2, 1)",
++  "m4 Thm1.5i (3, 2, 1) a=1",
++  "m4 Thm1.5i (3, 2, 1) a=2",
++  "m4 Thm1.5i (3, 2, 1) a=3",
++  "m4 Thm1.5ii (3, 2, 1) a=3",
++  "m4 Thm1.5iii (3, 2, 1) a=3",
++  "m4 Thm1.5i (3, 2, 1) a=4",
++  "m4 Thm1.5ii (3, 2, 1) a=4",
++  "m4 Thm1.5iii (3, 2, 1) a=4",
++  "m4 Thm1.5i (3, 2, 1) a=5",
++  "m4 Thm1.5ii (3, 2, 1) a=5",
++  "m4 Thm1.5iii (3, 2, 1) a=5",
++  "m4 Cor1.6 (3, 2, 1) M=9",
++  "m4 Cor1.6 (3, 2, 1) M=11",
++  "m4 Cor1.6 (3, 2, 1) M=13",
++  "m4 Cor1.6 (3, 2, 1) M=15",
++  "m4 Thm1.1a (4, 3, 2, 1) j=0",
++  "m4 Thm1.1a (4, 3, 2, 1) j=1",
++  "m4 Thm1.1a (4, 3, 2, 1) j=2",
++  "m4 Thm1.1b (4, 3, 2, 1) j=1",
++  "m4 Thm1.1b (4, 3, 2, 1) j=2",
++  "m4 Thm1.1b (4, 3, 2, 1) j=3",
++  "m4 Thm1.4 (4, 3, 2, 1)",
++  "m4 Thm1.5 H(-1/2) (4, 3, 2, 1)",
++  "m4 Thm1.5i (4, 3, 2, 1) a=1",
++  "m4 Thm1.5i (4, 3, 2, 1) a=2",
++  "m4 Thm1.5i (4, 3, 2, 1) a=3",
++  "m4 Thm1.5i (4, 3, 2, 1) a=4",
++  "m4 Thm1.5ii (4, 3, 2, 1) a=4",
++  "m4 Thm1.5iii (4, 3, 2, 1) a=4",
++  "m4 Thm1.5i (4, 3, 2, 1) a=5",
++  "m4 Thm1.5ii (4, 3, 2, 1) a=5",
++  "m4 Thm1.5iii (4, 3, 2, 1) a=5",
++  "m4 Cor1.6 (4, 3, 2, 1) M=9",
++  "m4 Cor1.6 (4, 3, 2, 1) M=11",
++  "m4 Cor1.6 (4, 3, 2, 1) M=13",
++  "m4 Cor1.6 (4, 3, 2, 1) M=15",
++  "m4 L2.1a (4,) j=1",
++  "m4 L2.1a mono (4,) j=1",
++  "m4 L2.1a (4,) j=2",
++  "m4 L2.1a mono (4,) j=2",
++  "m4 L2.1a (4,) j=3",
++  "m4 L2.1a mono (4,) j=3",
++  "m4 L2.1a (4,) j=4",
++  "m4 L2.1a mono (4,) j=4",
++  "m4 L2.1a (3,) j=1",
++  "m4 L2.1a mono (3,) j=1",
++  "m4 L2.1a (3,) j=2",
++  "m4 L2.1a mono (3,) j=2",
++  "m4 L2.1a (3,) j=3",
++  "m4 L2.1a mono (3,) j=3",
++  "m4 L2.1a (3,) j=4",
++  "m4 L2.1a mono (3,) j=4",
++  "m4 L2.1a (2,) j=1",
++  "m4 L2.1a mono (2,) j=1",
++  "m4 L2.1a (2,) j=2",
++  "m4 L2.1a mono (2,) j=2",
++  "m4 L2.1a (2,) j=3",
++  "m4 L2.1a mono (2,) j=3",
++  "m4 L2.1a (2,) j=4",
++  "m4 L2.1a mono (2,) j=4",
++  "m4 L2.1a (1,) j=1",
++  "m4 L2.1a mono (1,) j=1",
++  "m4 L2.1a (1,) j=2",
++  "m4 L2.1a mono (1,) j=2",
++  "m4 L2.1a (1,) j=3",
++  "m4 L2.1a mono (1,) j=3",
++  "m4 L2.1a (1,) j=4",
++  "m4 L2.1a mono (1,) j=4",
++  "m4 L2.1a (4, 3) j=1",
++  "m4 L2.1a mono (4, 3) j=1",
++  "m4 L2.1a (4, 3) j=2",
++  "m4 L2.1a mono (4, 3) j=2",
++  "m4 L2.1a (4, 3) j=3",
++  "m4 L2.1a mono (4, 3) j=3",
++  "m4 L2.1a (4, 3) j=4",
++  "m4 L2.1a mono (4, 3) j=4",
++  "m4 L2.1a (4, 2) j=1",
++  "m4 L2.1a mono (4, 2) j=1",
++  "m4 L2.1a (4, 2) j=2",
++  "m4 L2.1a mono (4, 2) j=2",
++  "m4 L2.1a (4, 2) j=3",
++  "m4 L2.1a mono (4, 2) j=3",
++  "m4 L2.1a (4, 2) j=4",
++  "m4 L2.1a mono (4, 2) j=4",
++  "m4 L2.1a (4, 1) j=1",
++  "m4 L2.1a mono (4, 1) j=1",
++  "m4 L2.1a (4, 1) j=2",
++  "m4 L2.1a mono (4, 1) j=2",
++  "m4 L2.1a (4, 1) j=3",
++  "m4 L2.1a mono (4, 1) j=3",
++  "m4 L2.1a (4, 1) j=4",
++  "m4 L2.1a mono (4, 1) j=4",
++  "m4 L2.1a (3, 2) j=1",
++  "m4 L2.1a mono (3, 2) j=1",
++  "m4 L2.1a (3, 2) j=2",
++  "m4 L2.1a mono (3, 2) j=2",
++  "m4 L2.1a (3, 2) j=3",
++  "m4 L2.1a mono (3, 2) j=3",
++  "m4 L2.1a (3, 2) j=4",
++  "m4 L2.1a mono (3, 2) j=4",
++  "m4 L2.1a (3, 1) j=1",
++  "m4 L2.1a mono (3, 1) j=1",
++  "m4 L2.1a (3, 1) j=2",
++  "m4 L2.1a mono (3, 1) j=2",
++  "m4 L2.1a (3, 1) j=3",
++  "m4 L2.1a mono (3, 1) j=3",
++  "m4 L2.1a (3, 1) j=4",
++  "m4 L2.1a mono (3, 1) j=4",
++  "m4 L2.1a (2, 1) j=1",
++  "m4 L2.1a mono (2, 1) j=1",
++  "m4 L2.1a (2, 1) j=2",
++  "m4 L2.1a mono (2, 1) j=2",
++  "m4 L2.1a (2, 1) j=3",
++  "m4 L2.1a mono (2, 1) j=3",
++  "m4 L2.1a (2, 1) j=4",
++  "m4 L2.1a mono (2, 1) j=4",
++  "m4 L2.1a (4, 3, 2) j=1",
++  "m4 L2.1a mono (4, 3, 2) j=1",
++  "m4 L2.1a (4, 3, 2) j=2",
++  "m4 L2.1a mono (4, 3, 2) j=2",
++  "m4 L2.1a (4, 3, 2) j=3",
++  "m4 L2.1a mono (4, 3, 2) j=3",
++  "m4 L2.1a (4, 3, 2) j=4",
++  "m4 L2.1a mono (4, 3, 2) j=4",
++  "m4 L2.1a (4, 3, 1) j=1",
++  "m4 L2.1a mono (4, 3, 1) j=1",
++  "m4 L2.1a (4, 3, 1) j=2",
++  "m4 L2.1a mono (4, 3, 1) j=2",
++  "m4 L2.1a (4, 3, 1) j=3",
++  "m4 L2.1a mono (4, 3, 1) j=3",
++  "m4 L2.1a (4, 3, 1) j=4",
++  "m4 L2.1a mono (4, 3, 1) j=4",
++  "m4 L2.1a (4, 2, 1) j=1",
++  "m4 L2.1a mono (4, 2, 1) j=1",
++  "m4 L2.1a (4, 2, 1) j=2",
++  "m4 L2.1a mono (4, 2, 1) j=2",
++  "m4 L2.1a (4, 2, 1) j=3",
++  "m4 L2.1a mono (4, 2, 1) j=3",
++  "m4 L2.1a (4, 2, 1) j=4",
++  "m4 L2.1a mono (4, 2, 1) j=4",
++  "m4 L2.1a (3, 2, 1) j=1",
++  "m4 L2.1a mono (3, 2, 1) j=1",
++  "m4 L2.1a (3, 2, 1) j=2",
++  "m4 L2.1a mono (3, 2, 1) j=2",
++  "m4 L2.1a (3, 2, 1) j=3",
++  "m4 L2.1a mono (3, 2, 1) j=3",
++  "m4 L2.1a (3, 2, 1) j=4",
++  "m4 L2.1a mono (3, 2, 1) j=4",
++  "m4 L2.1a (4, 3, 2, 1) j=1",
++  "m4 L2.1a mono (4, 3, 2, 1) j=1",
++  "m4 L2.1a (4, 3, 2, 1) j=2",
++  "m4 L2.1a mono (4, 3, 2, 1) j=2",
++  "m4 L2.1a (4, 3, 2, 1) j=3",
++  "m4 L2.1a mono (4, 3, 2, 1) j=3",
++  "m4 L2.1a (4, 3, 2, 1) j=4",
++  "m4 L2.1a mono (4, 3, 2, 1) j=4",
++  "m4 Prop4.3 () x=1/2",
++  "m4 Prop4.3 () x=3/2",
++  "m4 Prop4.3 () x=5/2",
++  "m4 Prop4.3 () x=1",
++  "m4 Prop4.3 () x=2",
++  "m4 Prop4.3 () x=3",
++  "m4 Prop4.3 () x=-1/2",
++  "m4 Prop4.3 () x=-3",
++  "m4 Prop4.3 (4,) x=1/2",
++  "m4 Prop4.3 (4,) x=3/2",
++  "m4 Prop4.3 (4,) x=5/2",
++  "m4 Prop4.3 (4,) x=1",
++  "m4 Prop4.3 (4,) x=2",
++  "m4 Prop4.3 (4,) x=3",
++  "m4 Prop4.3 (4,) x=-1/2",
++  "m4 Prop4.3 (4,) x=-3",
++  "m4 Prop4.3 (3,) x=1/2",
++  "m4 Prop4.3 (3,) x=3/2",
++  "m4 Prop4.3 (3,) x=5/2",
++  "m4 Prop4.3 (3,) x=1",
++  "m4 Prop4.3 (3,) x=2",
++  "m4 Prop4.3 (3,) x=3",
++  "m4 Prop4.3 (3,) x=-1/2",
++  "m4 Prop4.3 (3,) x=-3",
++  "m4 Prop4.3 (2,) x=1/2",
++  "m4 Prop4.3 (2,) x=3/2",
++  "m4 Prop4.3 (2,) x=5/2",
++  "m4 Prop4.3 (2,) x=1",
++  "m4 Prop4.3 (2,) x=2",
++  "m4 Prop4.3 (2,) x=3",
++  "m4 Prop4.3 (2,) x=-1/2",
++  "m4 Prop4.3 (2,) x=-3",
++  "m4 Prop4.3 (1,) x=1/2",
++  "m4 Prop4.3 (1,) x=3/2",
++  "m4 Prop4.3 (1,) x=5/2",
++  "m4 Prop4.3 (1,) x=1",
++  "m4 Prop4.3 (1,) x=2",
++  "m4 Prop4.3 (1,) x=3",
++  "m4 Prop4.3 (1,) x=-1/2",
++  "m4 Prop4.3 (1,) x=-3",
++  "m4 Prop4.3 (4, 3) x=1/2",
++  "m4 Prop4.3 (4, 3) x=3/2",
++  "m4 Prop4.3 (4, 3) x=5/2",
++  "m4 Prop4.3 (4, 3) x=1",
++  "m4 Prop4.3 (4, 3) x=2",
++  "m4 Prop4.3 (4, 3) x=3",
++  "m4 Prop4.3 (4, 3) x=-1/2",
++  "m4 Prop4.3 (4, 3) x=-3",
++  "m4 Prop4.3 (4, 2) x=1/2",
++  "m4 Prop4.3 (4, 2) x=3/2",
++  "m4 Prop4.3 (4, 2) x=5/2",
++  "m4 Prop4.3 (4, 2) x=1",
++  "m4 Prop4.3 (4, 2) x=2",
++  "m4 Prop4.3 (4, 2) x=3",
++  "m4 Prop4.3 (4, 2) x=-1/2",
++  "m4 Prop4.3 (4, 2) x=-3",
++  "m4 Prop4.3 (4, 1) x=1/2",
++  "m4 Prop4.3 (4, 1) x=3/2",
++  "m4 Prop4.3 (4, 1) x=5/2",
++  "m4 Prop4.3 (4, 1) x=1",
++  "m4 Prop4.3 (4, 1) x=2",
++  "m4 Prop4.3 (4, 1) x=3",
++  "m4 Prop4.3 (4, 1) x=-1/2",
++  "m4 Prop4.3 (4, 1) x=-3",
++  "m4 Prop4.3 (3, 2) x=1/2",
++  "m4 Prop4.3 (3, 2) x=3/2",
++  "m4 Prop4.3 (3, 2) x=5/2",
++  "m4 Prop4.3 (3, 2) x=1",
++  "m4 Prop4.3 (3, 2) x=2",
++  "m4 Prop4.3 (3, 2) x=3",
++  "m4 Prop4.3 (3, 2) x=-1/2",
++  "m4 Prop4.3 (3, 2) x=-3",
++  "m4 Prop4.3 (3, 1) x=1/2",
++  "m4 Prop4.3 (3, 1) x=3/2",
++  "m4 Prop4.3 (3, 1) x=5/2",
++  "m4 Prop4.3 (3, 1) x=1",
++  "m4 Prop4.3 (3, 1) x=2",
++  "m4 Prop4.3 (3, 1) x=3",
++  "m4 Prop4.3 (3, 1) x=-1/2",
++  "m4 Prop4.3 (3, 1) x=-3",
++  "m4 Prop4.3 (2, 1) x=1/2",
++  "m4 Prop4.3 (2, 1) x=3/2",
++  "m4 Prop4.3 (2, 1) x=5/2",
++  "m4 Prop4.3 (2, 1) x=1",
++  "m4 Prop4.3 (2, 1) x=2",
++  "m4 Prop4.3 (2, 1) x=3",
++  "m4 Prop4.3 (2, 1) x=-1/2",
++  "m4 Prop4.3 (2, 1) x=-3",
++  "m4 Prop4.3 (4, 3, 2) x=1/2",
++  "m4 Prop4.3 (4, 3, 2) x=3/2",
++  "m4 Prop4.3 (4, 3, 2) x=5/2",
++  "m4 Prop4.3 (4, 3, 2) x=1",
++  "m4 Prop4.3 (4, 3, 2) x=2",
++  "m4 Prop4.3 (4, 3, 2) x=3",
++  "m4 Prop4.3 (4, 3, 2) x=-1/2",
++  "m4 Prop4.3 (4, 3, 2) x=-3",
++  "m4 Prop4.3 (4, 3, 1) x=1/2",
++  "m4 Prop4.3 (4, 3, 1) x=3/2",
++  "m4 Prop4.3 (4, 3, 1) x=5/2",
++  "m4 Prop4.3 (4, 3, 1) x=1",
++  "m4 Prop4.3 (4, 3, 1) x=2",
++  "m4 Prop4.3 (4, 3, 1) x=3",
++  "m4 Prop4.3 (4, 3, 1) x=-1/2",
++  "m4 Prop4.3 (4, 3, 1) x=-3",
++  "m4 Prop4.3 (4, 2, 1) x=1/2",
++  "m4 Prop4.3 (4, 2, 1) x=3/2",
++  "m4 Prop4.3 (4, 2, 1) x=5/2",
++  "m4 Prop4.3 (4, 2, 1) x=1",
++  "m4 Prop4.3 (4, 2, 1) x=2",
++  "m4 Prop4.3 (4, 2, 1) x=3",
++  "m4 Prop4.3 (4, 2, 1) x=-1/2",
++  "m4 Prop4.3 (4, 2, 1) x=-3",
++  "m4 Prop4.3 (3, 2, 1) x=1/2",
++  "m4 Prop4.3 (3, 2, 1) x=3/2",
++  "m4 Prop4.3 (3, 2, 1) x=5/2",
++  "m4 Prop4.3 (3, 2, 1) x=1",
++  "m4 Prop4.3 (3, 2, 1) x=2",
++  "m4 Prop4.3 (3, 2, 1) x=3",
++  "m4 Prop4.3 (3, 2, 1) x=-1/2",
++  "m4 Prop4.3 (3, 2, 1) x=-3",
++  "m4 Prop4.3 (4, 3, 2, 1) x=1/2",
++  "m4 Prop4.3 (4, 3, 2, 1) x=3/2",
++  "m4 Prop4.3 (4, 3, 2, 1) x=5/2",
++  "m4 Prop4.3 (4, 3, 2, 1) x=1",
++  "m4 Prop4.3 (4, 3, 2, 1) x=2",
++  "m4 Prop4.3 (4, 3, 2, 1) x=3",
++  "m4 Prop4.3 (4, 3, 2, 1) x=-1/2",
++  "m4 Prop4.3 (4, 3, 2, 1) x=-3",
++  "Table1 ints (1,)",
++  "Table1 halves (1,)",
++  "Table1 ints (2,)",
++  "Table1 halves (2,)",
++  "Table1 ints (3,)",
++  "Table1 halves (3,)",
++  "Table1 ints (2, 1)",
++  "Table1 halves (2, 1)",
++  "Table1 ints (3, 1)",
++  "Table1 halves (3, 1)",
++  "Table1 ints (3, 2)",
++  "Table1 halves (3, 2)",
++  "Table1 ints (3, 2, 1)",
++  "Table1 halves (3, 2, 1)",
++  "Ex1.2 / intro H(j)=(j+1)(j+2)(2j+3)/6",
++  "Ex1.2 counts j=3,4 -> 1,5",
++  "Rem5.1 s3(3,2)=1,s4=13"
++ ],
++ "fail": []
++}
+\ No newline at end of file
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run1.txt b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run1.txt
+new file mode 100644
+index 0000000..b810529
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run1.txt
+@@ -0,0 +1 @@
++checks run: 1230 failed: 0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run2.txt b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run2.txt
+new file mode 100644
+index 0000000..709889b
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/independent-verifier/run2.txt
+@@ -0,0 +1,3 @@
++Rem4.4 coefficients: {(3, 1): 2, (2, 1): -1, (3,): -1, (2,): 1, (1,): 0, (): 0}
++negative controls (each should print False for 'would-pass-wrongly'): False False
++extra checks: 469 failed: 0
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.log b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.log
+new file mode 100644
+index 0000000..1781b0a
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.log
+@@ -0,0 +1,17 @@
++=== ShiftedWindow 15:43:48
++rc=0
++=== IdealRows 15:48:06
++rc=0
++=== TwoValue 15:48:25
++rc=0
++=== Peeling 15:48:42
++rc=0
++=== Correspondence 15:49:01
++rc=0
++=== PartitionLists 15:49:19
++rc=0
++=== Recursion 15:49:39
++rc=0
++=== StatementCoverage 15:50:00
++rc=0
++DONE
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.sh b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.sh
+new file mode 100755
+index 0000000..1bdb103
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run.sh
+@@ -0,0 +1,7 @@
++#!/bin/bash
++export PATH=$HOME/.elan/bin:$PATH ELAN_TOOLCHAIN=leanprover/lean4:v4.32.0
++S=/home/claude/lean-audit/.lake; LP=$(ls -d $S/packages/*/.lake/build/lib/lean | tr '\n' ':')
++OUT=/tmp/claude-0/lgbuild; cd $OUT
++for m in ShiftedWindow IdealRows TwoValue Peeling Correspondence PartitionLists Recursion StatementCoverage; do
++  echo "=== $m $(date +%T)"; LEAN_PATH="$LP:$OUT" timeout 1500 lean -o $m.olean $m.lean > $m.out 2>&1; echo "rc=$?" >> $m.out; echo "rc=$(tail -1 $m.out)"; done
++echo DONE
+diff --git a/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run2.sh b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run2.sh
+new file mode 100755
+index 0000000..81d7d31
+--- /dev/null
++++ b/research/lg-001/verification-system/evidence/dm3-lab-2026-12-08/run2.sh
+@@ -0,0 +1,5 @@
++#!/bin/bash
++export PATH=$HOME/.elan/bin:$PATH ELAN_TOOLCHAIN=leanprover/lean4:v4.32.0
++S=/home/claude/lean-audit/.lake; LP=$(ls -d $S/packages/*/.lake/build/lib/lean | tr '\n' ':')
++cd /tmp/claude-0/lgbuild
++for m in Audit007C Audit007D; do LEAN_PATH="$LP:." timeout 900 lean $m.lean > $m.out 2>&1; echo "$m rc=$?"; done; echo DONE
+diff --git a/research/lg-001/verification-system/registers/CLAIM_REGISTER.tsv b/research/lg-001/verification-system/registers/CLAIM_REGISTER.tsv
+new file mode 100644
+index 0000000..16e8167
+--- /dev/null
++++ b/research/lg-001/verification-system/registers/CLAIM_REGISTER.tsv
+@@ -0,0 +1,23 @@
++ID	Manuscript statement (page)	Lean declaration and location	Assumptions in Lean (vs paper)	Statement equivalence (Claude, source reading)	Proof dependencies in the paper	Computational evidence (finite; NOT proof)	Formalization completeness	Outstanding obligations	reviewer	reviewer_model	blind	date
++S-01	Shifted diagram D(k), order P_k, diagonal boxes (p2)	Window.Diagram, StrictPartition, Before: research/lg-001/lean/ShiftedWindow.lean:17,21,12	k : List N; parts positive and strictly decreasing; no bound parts<=m (P_k does not depend on m)	EQUIVALENT: zero-based rows, x.1<=x.2<x.1+k_i matches a<=b<=a+k_{a+1}-1; Before is coordinatewise <= with x!=y, i.e. the strict product order	none	Diagram sizes enumerated for all strict k, m<=4 inside every combinatorial check	DEFINED (no theorem content)	Compile at pin; independent human check of the definitions	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-02	r(k)=max_i(k_i+2i-2) is the size of a longest chain (p2, p4)	Window.height; chain_length_le; height_attained; height_staircase: ShiftedWindow.lean:214,249,227,274	height uses sup over Fin k.length of k_i+2i (zero-based); empty k gives 0	EQUIVALENT for nonempty strict k; Lean separates upper bound (rank embedding) and attainment (staircase). Chain = size, not edge count: matches the paper	none	r(k) is validated only INDIRECTLY: the threshold j>=ceil(r/2)+1 of Lemma 2.1(a) matches brute-force N for every strict k, m<=4, j=1..4; longest chains were not enumerated separately	PROVED IN LEAN (static: no sorry); kernel acceptance NOT RE-RUN by us	Compile; none mathematical	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-03	Lemma 2.1(a): N_k(j)>0 iff j>=ceil(r/2)+1, N_k(j)<=N_k(j+1), k nonempty, j>=1 (p4)	Window.N_pos_iff, N_mono, N_empty: ShiftedWindow.lean:324,317,343	hk : StrictPartition k, 0<k.length for N_pos_iff; natural subtraction 2*j-1 (j=0 is an extension: N k 0 = 0 for nonempty, 1 for empty); (height+1)/2 is natural division = ceil(height/2)	EQUIVALENT on the paper's domain j>=1; N_mono is stronger (any j<=l). j=0 behaviour is outside the paper	none (combinatorial)	N(k,j)>0 iff j>=ceil(r/2)+1 and N monotone, j=1..4, every strict k, m<=4 (indep_check2, brute-force strict maps)	PROVED IN LEAN (static); not re-run	Compile at pin	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-04	Lemma 2.1(b): ordinary strict maps P_k->[n]: positive iff n>=r, monotone (p4)	StatementCoverage.ordinary_pos_iff, ordinary_mono, ordinary_empty: research/lg-001/supplement/StatementCoverage.lean:80,92,104	OrdinaryValid: 1<=f<=n, strict; no parity	EQUIVALENT (nonempty k; empty domain has exactly one map)	none	Not separately brute-forced (not on the LG critical path)	PROVED IN LEAN (supplement, not part of the frozen 7-module baseline); not re-run	Compile; independent count check if the OG side is ever formalized	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-05	Lemma 4.1: V(P,D)=0 if 3-chain or non-minimal d in D, else 2^i (p6)	RltLg.lemma_4_1 (TwoValue.lean:180); V_eq_pow:172; V_zero_of_obstruction:164	[Finite P] and PartialOrder P; Valid: f<2, StrictMono, f=0 on D; Isolated = no comparable distinct element; Free D = isolated and not in D	EQUIVALENT (e=0,o=1). StrictMono of a map into N with values <2 is the chain {e<o}	none (pure combinatorics)	V(theta,diag(theta)) = formula for EVERY up-set theta=D(k)\D(rho) of every strict k, m<=4 (indep_check2)	PROVED IN LEAN (static); not re-run	Compile at pin	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-06	Lemma 4.1, last sentence: diagonal (c,c) of an up-set is non-minimal iff (c-1,c) in theta (p6)	StatementCoverage.diagonal_predecessor: research/lg-001/supplement/StatementCoverage.lean:123	hk : StrictPartition k, T subset Diagram k, UpperIn (Diagram k) T, (c,c) in T; 0<c guard added	EQUIVALENT; the guard c>0 is implicit in the paper (no box (-1,0)); natural subtraction would make the unguarded statement false at c=0 (recorded by Dan as A09)	none	Checked as an equivalence on every up-set, every diagonal box, m<=4 (indep_check2: 'L4.1 pred')	PROVED IN LEAN (supplement); not re-run	Compile at pin	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-07	Lemma 4.2: N_k(j+1)=N_k(j)+sum_{rho<k proper} V(D(k)\D(rho)) N_rho(j), j>=1 (p7)	Recursion.lemma_4_2 (inclusive sum, research/lg-001/lean/Recursion.lean:115); StatementCoverage.lemma_4_2_separated (research/lg-001/supplement/StatementCoverage.lean:175); V_self_skew:166	hk StrictPartition; [Fintype (Ideals (Diagram k))], [Fintype (Subpartitions k)] are instance arguments (Finite instances exist: Recursion.lean:105, Peeling.lean:211); j>=1	EQUIVALENT: full term V(empty)=1 separated explicitly; sum over strict q with Diagram q subset Diagram k = proper sub-partitions	none (Peeling.lean, PartitionLists.lean, Correspondence.lean)	Lemma 4.2 identity for N verified through the equivalent (4.1) check at integer and half-integer x (Prop 4.3 rows) and (4.2) check; N brute-force vs Demazure value for m<=4	PROVED IN LEAN (static); not re-run	Compile at pin; confirm the Fintype instance arguments are dischargeable (Finite instances are present in source)	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-08	Theorem 1.1(a): H_k(j)=#{order-preserving g:P_k->{0..2j}, g even on diagonal} for j>=0 (p2)	NONE (finite consistency only). Not in Lean	needs Demazure character formula (G1), Littelmann LS paths (LS), Lemma 3.1/3.2, Prop 3.3	n/a	(G1),(LS),Lemma 3.1,3.2,Prop 3.3 (p4-p6)	INDEPENDENTLY CHECKED: H_k from Demazure (G1) = F_k(2j) for all strict k, m<=4, j<=6/5/4/3 for m=1/2/3/4 (indep_check)	NOT FORMALIZED (geometric/representation-theoretic)	GEOMETRIC BRIDGE: see BRIDGE-ANALYSIS.md	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-09	Theorem 1.1(b): (-1)^|k| H_k(-j)=N_k(j), j>=1 (p2)	NONE	as S-08 plus Ehrhart-Macdonald reciprocity	n/a	S-08 plus Ehrhart-Macdonald reciprocity (p6)	INDEPENDENTLY CHECKED same ranges; ALSO polynomial degree consistency on extra points	NOT FORMALIZED	bridge + reciprocity	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-10	Theorem 1.1(c): H_k(j)=#(jO(P_k) cap Lambda) (p2)	NONE	order polytope, lattice Lambda	n/a	S-08, p6 rescaling argument	implied by S-08 numerically (Ehrhart count equals F_k(2j))	NOT FORMALIZED	Mathlib has no order polytope / Ehrhart theory	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-11	Example 1.2: k=(2,1), H(j)=(j+1)(j+2)(2j+3)/6, counts 0,0,1,5 (p2)	NONE		n/a		VERIFIED exactly for j=-6..6 and the counts N=0,0,1,5	n/a (example)	none	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-12	Theorem 1.3: OG strict reciprocity (p2)	NONE	classical (standard monomial theory + Stanley reciprocity)	n/a	cited: [12,18,9,10,19,21]	NOT CHECKED by us (type B Demazure not implemented)	NOT FORMALIZED; paper claims no novelty	optional: extend checker to type B	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-13	Theorem 1.4: integer window, zeros -1..-ceil(r/2), signs, monotone (p2)	Combinatorial core = S-03 (N_pos_iff, N_mono); geometric statement NONE	Lean proves the statement about N; transfer to H_k needs the bridge (S-09)	The window statement for N_k is formalized; the statement about H_k is not	S-09, Lemma 2.1	INDEPENDENTLY CHECKED for LG, m<=4, j up to W+8	COMBINATORIAL HALF PROVED; GEOMETRIC HALF NOT	bridge	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-14	Proposition 4.3: s_{x+1}=s_x+sum V s_x(rho) for all complex x (p7)	NONE	polynomial identity from integer case (Lemma 4.2) + Theorem 1.1(b)	Polynomial extension step is elementary but not stated in Lean	Theorem 1.1(b), Lemma 4.2	CHECKED at x in {1/2,3/2,5/2,1,2,3,-1/2,-3} for all strict k, m<=4, exact	NOT FORMALIZED	bridge (the integer-case input is S-09)	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-15	Remarks 4.4, 4.5, 5.1 (Pieri coefficients, OG, inductive window) (p7-p8)	NONE	Buch-Ravikumar [3] (cited, not in main line)	n/a	[3]	(4.2) with c_rho=(-1)^(|theta|-1)V(theta) VERIFIED for all k, m<=4, j=0..3; Remark 4.4 example coefficients (2,-1,-1,1,0,0) reproduced; s3(3,2)=1, s4(3,2)=13 reproduced	NOT FORMALIZED	optional	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-16	Proposition 6.1, Theorem 6.2 (H_k(-1/2)=2^-k1), Lemma 6.3, Cor 6.4 (p8-p9)	NONE	Demazure operators, Lemma 2.2	n/a	(G1)	Theorem 6.2 value verified for all k, m<=4	NOT FORMALIZED	bridge-level (needs Demazure operators on Laurent polynomials)	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-17	Theorem 1.5 and Corollary 1.6: half-integer values, zeros, signs, bound (p3, p9-p10)	NONE	S-14, S-16	n/a	Cor 6.4, Lemma 2.1	INDEPENDENTLY CHECKED (i),(ii)[2a!=k1],(iii) and Cor 1.6, m<=4, a<=5, M<=2m+7	NOT FORMALIZED	bridge + Demazure	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-18	Remark 6.5: H_k(-3/2)=2^-k1 H_k'(-1) (p10)	NONE		n/a		VERIFIED all k with k1>=2, m<=4	NOT FORMALIZED	optional	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-19	Table 1: values of H_k at negative integers and half-integers on LG(3,6) (p10)	NONE		n/a		REPRODUCED exactly for all 7 rows x 5+5 columns from Demazure (independent of the paper's formulas)	n/a (data)	none	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-20	Lemmas 2.2, 2.3 (polynomial extension, anchor H_k(-1)=0) (p5)	NONE	Demazure operators	n/a	(G1)	H_k(-1)=0 consistent: window W>=1 so s_1=0, verified	NOT FORMALIZED	bridge	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-21	Lemma 3.1, 3.2, Prop 3.3 (bonds, LS parity model) (p5-p6)	NONE	LS paths, Bruhat order on W/W_P	n/a	(LS)	Consequence (Prop 3.3 count) verified via S-08	NOT FORMALIZED	bridge	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
++S-22	Questions 7.1, 7.2 (p11)	n/a	open questions	n/a		not applicable	n/a	n/a	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08
+diff --git a/research/lg-001/verification-system/registers/EVIDENCE-REGISTER.tsv b/research/lg-001/verification-system/registers/EVIDENCE-REGISTER.tsv
+new file mode 100644
+index 0000000..041bf8e
+--- /dev/null
++++ b/research/lg-001/verification-system/registers/EVIDENCE-REGISTER.tsv
+@@ -0,0 +1,24 @@
++path (relative to verification-system/)	sha256	produced_by	environment	pinned	date	status
++../independent/compare_axiom_logs.py	6385858a330474c2863a6b8d25b58083fa8d8bdf270455bb9e0cbaed362f1ee9	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++../independent/indep_check.py	5dc554cb38ad720f685b5edb9a2c148f68ff5762f0e44ba8674c0ffee979fbb9	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++../independent/indep_check2.py	ad7b43146af98229d4af723af494e90bb563bc45bbebc162461b2985c15a9cc5	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++../independent/test_checker.py	eb4bc9624f740060747ed0430e02a08d79e788efc827bae7142c09befd43ce8c	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++../independent/test_compare.py	38873bd8b644c64d56e34b3a1ffa3a69165b4f1484c07f50da5c9dff4dfad0dc	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/Audit007C.out	edb9878ef0f74115f57bf4f79139d5af444448f3814bd27e011e40770f7a3440	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/Audit007D.out	e6379303573164700c81e0e8f6fdd9d70c6f21814131544f08cefaa380fdfea0	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/Correspondence.out	278f184a8a47626005d6f2e361ef4dad7d0640f470a339c30b0104b629956554	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/ENVIRONMENT.txt	8e1926aa404cc8948773920cfc1ce15427e53685a0d8c1c869fe860089314e95	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/IdealRows.out	e805efa17825de2d7275ae45b10a0b4340eaa5112a0f39e06669f975bab40c2a	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/PartitionLists.out	112244ee571cfeb36f0cc89b0174a814888608c8a34e1dcda4c40aa784e7c902	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/Peeling.out	19246ff05f017b6bad016a452e415023dfb49b03227894c1810a20dd253efdc5	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/Recursion.out	edf20dde6714b8cebe38ef4d56fcf14d39d78a76141e4f94a2c062c999e6d2fe	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/ShiftedWindow.out	28d85d7a4c44e61c14c66d65f8a0c9124047cfc465bbe843f87e6b677e424c59	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/StatementCoverage.out	4aeda002d69352cd8bb731cdf09a263cf2c5d8c68570ab9d76c1a7e4b9a51711	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/TwoValue.out	cd998741d3ebec06dc105ed63d6a5e29659dfad1a40b85707de45904b44731a2	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/independent-verifier/indep_check2_result.json	add963a59ed68e2c4935ad0425ae2f7700ecb2ac195404b6d5c6af78da0bf1ca	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/independent-verifier/indep_check_result.json	f3157366f50458235345ffda9a642ceb323dfd54106ee25d72015876f7b1a25c	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/independent-verifier/run1.txt	0c940834d621856e3fb80838e193b2eebcce73dcf90bd806b249ee56243aaf56	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/independent-verifier/run2.txt	f33a011d8808c651db9a2f611c3ffb9714ed87d6320bbc4d376854c7bdeea749	dm3-lab Claude pass 1	Python 3 stdlib, exact Fractions	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/run.log	6013bd181f12fc5441f02b123d3f19fa42188b29f0129125fd8fe670c355af85	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/run.sh	1d48a091438767a669dfe73b45d14030a07313e270d9360c61088deac70531c3	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
++evidence/dm3-lab-2026-12-08/run2.sh	b2dd972e1fc5c6d03595642f6603414bf59d3fe3a3799df0e13d84e467c06e3d	dm3-lab Claude pass 1	Lean 4.32.0 + Mathlib v4.32.0 (NOT the pin)	no	2026-12-08	supporting evidence
+diff --git a/research/lg-001/verification-system/registers/LG-COMPLIANCE.tsv b/research/lg-001/verification-system/registers/LG-COMPLIANCE.tsv
+new file mode 100644
+index 0000000..451fd1e
+--- /dev/null
++++ b/research/lg-001/verification-system/registers/LG-COMPLIANCE.tsv
+@@ -0,0 +1,9 @@
++gate	requirement	mandatory	status	evidence	reviewer	reviewer_model	blind	date	notes
++CERT-01	source-identity	yes	FAIL	LG-AUDIT-v0.3 s.4	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	manuscript sha256 recomputed byte-level; repo manifest vs tree mismatch (LG-1); fix with both baselines tested on a scratch clone, not yet adopted by the author
++CERT-02	declaration-inventory	yes	NOT_RUN	evidence/dm3-lab-2026-12-08/Audit007D.out	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	373 census records regenerated on non-pinned Lean 4.32.0: identical to sealed; not at the pin
++CERT-03	axiom-dependencies	yes	NOT_RUN	evidence/dm3-lab-2026-12-08/Audit007C.out	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	149 public reports regenerated non-pinned: identical to sealed; not at the pin
++CERT-04	statement-fidelity	yes	NOT_RUN	registers/CLAIM_REGISTER.tsv	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	Claude pass done; fresh GPT referee and author review outstanding
++CERT-05	mathematical-completeness	yes	FAIL	registers/CLAIM_REGISTER.tsv	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	author-declared scope: geometric identification, Prop 4.3, Thm 1.4 (for H_k), Thm 1.5 not formalized
++CERT-06	environment-provenance	yes	BLOCKED	evidence/007g/fresh/dependency-preflight.json	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	sealed preflight FAIL/UNVERIFIED (LG-2); fix and re-run pending; no pinned environment available to dm3-lab
++CERT-07	replay	yes	NOT_RUN	evidence/dm3-lab-2026-12-08/	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	755/755 and 1,699/1,699 finite checks; Lean replay at the pin not run
++CERT-08	receipt	yes	NOT_RUN	evidence/007g/SHA256SUMS	dm3-lab Claude pass 1	Sonnet 5.5	no	2026-12-08	25/25 digests match (integrity only); authenticity not established
+-- 
+2.43.0
+

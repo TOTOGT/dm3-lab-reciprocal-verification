@@ -1,0 +1,2 @@
+date: <YYYY-MM-DD frozen>
+statements_in_scope:

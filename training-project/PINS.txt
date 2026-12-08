@@ -1,0 +1,6 @@
+candidate_commit=<set at first commit>
+historical_commits=
+lean_toolchain=leanprover/lean4:v4.32.0 (NON-PINNED: this training project has no pin; use your own pin for real work)
+mathlib_commit=none (core Lean only)
+python=3.13
+node=

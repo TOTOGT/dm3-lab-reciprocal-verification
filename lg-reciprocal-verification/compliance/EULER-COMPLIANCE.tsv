@@ -1,0 +1,9 @@
+project	gate	requirement_id	mandatory	status	scope_targets	evidence_link	reviewer	reviewer_model	blind	date	notes
+EULER	CERT-01	source-identity	yes	UNVERIFIED				
+EULER	CERT-02	declaration-inventory	yes	UNVERIFIED				
+EULER	CERT-03	axiom-dependencies	yes	UNVERIFIED				
+EULER	CERT-04	statement-fidelity	yes	UNVERIFIED				
+EULER	CERT-05	mathematical-completeness	yes	UNVERIFIED				
+EULER	CERT-06	environment-provenance	yes	UNVERIFIED				
+EULER	CERT-07	replay	yes	UNVERIFIED				
+EULER	CERT-08	receipt	yes	UNVERIFIED				

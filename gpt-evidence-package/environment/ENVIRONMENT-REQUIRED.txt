@@ -1,0 +1,7 @@
+Author's pins (from verification-manifest.json and replay scripts in author-repo/lg-001):
+  Lean toolchain: leanprover/lean4:v4.34.1
+  Mathlib commit: d13f23b723b8a846827a245b89c10fc7d3f11612
+  Candidate commit used by the author's sealed evidence: 176e91e6a9bdfef516439966e49e882186cc7b49
+  First frozen baseline named in the manifest as published: 8be1a3d799b2ecbc8210fd5a1712e0406b8fcb74
+Repository snapshot in this package: thinkthoughts/rlt at ef4a99aa58a9c7a94dca1befa6a72db6a81031de, directory research/lg-001, without .git (history unavailable here; the history-dependent test of the author's suite cannot be run from this package).
+Needed to replay: about 10 GB disk, 8 GB RAM, network to github.com and the Mathlib cache host, git, elan, Python 3, Node 18+.
