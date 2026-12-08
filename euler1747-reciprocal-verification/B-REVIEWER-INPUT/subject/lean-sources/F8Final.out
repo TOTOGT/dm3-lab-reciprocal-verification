@@ -1,0 +1,5 @@
+F8Final.euler_1747_unconditional : ∀ (n : ℕ),
+  n % 4 = 2 → ∃ a b, Euler1747.EulerGood a ∧ Euler1747.EulerGood b ∧ a + b = n
+'RPCert.singlePrimeRP_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'F8Final.singlePrime_adapter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'F8Final.euler_1747_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]

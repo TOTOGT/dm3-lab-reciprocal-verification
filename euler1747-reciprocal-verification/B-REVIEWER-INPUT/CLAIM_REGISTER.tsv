@@ -1,0 +1,20 @@
+claim_id	layer	claim	where	requires
+A-01	A	F8Final.euler_1747_unconditional has exactly the stated type, with no hypotheses beyond n % 4 = 2	F8Final.lean lines 17-19; own #check at the pinned commit	read + execute
+A-02	A	EulerGood is the set A of HHKK Thm 1.1 (positive integers, every prime factor ≡ 1 mod 4; 1 admissible); the theorem faithfully states "every n ≡ 2 mod 4 is a+b with a,b in A"	F8Final.lean; Stage65.lean/Stage83cut.lean in the repo; HHKK Thm 1.1	read; cite HHKK location
+A-03	A	The declarations F8Final.euler_1747_unconditional, F8Final.singlePrime_adapter and RPCert.singlePrimeRP_certified depend only on propext, Classical.choice, Quot.sound	own #print axioms at the pinned commit; F8Final.out in the CI receipt	execute (replay) or inspect raw CI output
+A-04	A	No sorry, sorryAx, added axiom, Lean.ofReduceBool/native_decide, unsafe/opaque/implemented_by/extern trick, or statement-weakening in the dependency closure of A-01	source scan of the repo at the pinned commit; axiom report for every declaration in the closure you can enumerate	execute + source scan
+A-05	A	Intermediate statements are faithful and non-vacuous: L8g.SinglePrimeRP, RPCert.SinglePrimeRP, L8g.rpEigenAll_of_singlePrime, EDd6.euler_1747_of_rpeigenAll say what their names claim; hypotheses (N G ℓ hℓ hN h1 c hc) are satisfiable; the Hecke exponent convention ((2:ℤ)-1) is the intended one	repo at the pinned commit; F8Final.lean header	read definitions; state any gap
+A-06	A	RPCert.singlePrimeRP_certified (external RamanujanPetersson development, pin dd91d58) proves the Ramanujan–Petersson statement it is used for; its provenance, own axiom report and relation to Deligne's theorem are acceptable	pinned external repository; lake-manifest.json	read + execute + cite
+A-07	A	The pinned environment is coherent and the chain builds from the pinned commit with the pinned toolchain (replay)	PINS.txt, lake-manifest.json, REPRODUCE.md	execute (BLOCKED allowed if resources are lacking)
+A-08	A	CI evidence is intact and relevant: artifact hashes you compute equal ARTIFACT-HASHES.tsv and the GitHub-shown digests; F8Verify controls A, B, C behave as documented; the gate script f8u_verify_gate.py is read and judged adequate or not (it is author-written and unreviewed)	subject/ci-evidence/; subject/lean-sources/F8Verify.lean, f8u_verify_gate.py	execute + read
+A-09	A	Independent computation: for all n ≡ 2 (mod 4) in a range you choose (at least 2 ≤ n ≤ 10^6) a decomposition n = a + b with a,b in A exists (own code, raw output kept). Supporting only: a finite check does not prove the theorem	own script	execute
+B-01	B	Reductions (Lemma 2.1, Lemma 2.2) are correct	manuscript §2	read + hand-check
+B-02	B	Four-square obstruction sets and the arithmetic of §3	§3	read + hand-check
+B-03	B	Hurwitz quotient and Proposition P (including half-integral Hurwitz quaternions and the constants 8, mu_p)	§4	read + hand-check + recompute
+B-04	B	Lemma S follows from Theorem A as claimed	§5	read
+B-05	B	Theorem A (Hecke eigenvalue bound |mu| < 2 sqrt(l)) via supersingular isogeny graphs in characteristic 2: correctness of the graph/vertex/edge identifications and the applicability of Codogni–Lido Thm 2.3.8 for p_CL = 2, N = r odd, H = scalars	§6; Codogni–Lido, JNT 286 (2026) 131-184	read + cite exact locations
+B-06	B	Analytic range n ≥ 64^4: the inequalities and their margins (including the thin margin cited in §8.4)	§8	read + recompute
+B-07	B	Finite range n < 64^4: method, provenance and the reproduction script	§9 and the appendix script	execute
+B-08	B	Assembly: Theorem A ⇒ Lemma S ⇒ Prop P ⇒ inequality ⇒ n in A+A for all n ≡ 2 mod 4	§10	read
+B-09	B	Imported results (Deligne, Katz–Mazur, Eichler–Shimura, Néron models, etc.) are cited with correct statements and are applicable	§11	cite
+B-10	B	Dictionary between the prose and the Lean declarations (§7) is accurate at the definition level	§7	read

@@ -1,0 +1,23 @@
+Gate script sha256: 1fd8b669aff9c294939e84c42b88de31053574fe7102b9aeb0ea1a4d96004869  (matches evidence manifest and repo blob at 46c6cae)
+Run on 2026-12-07T22:37Z with python3 -I (no Lean executed)
+
+== genuine outputs (expect PASS)
+GATE[final] PASS []
+in_process_elaboration_ms=426
+GATE[verify] PASS []
+
+== doctored copies (expect FAIL, exit 1)
+noC       GATE[verify] FAIL ['control C: report for F8Verify.NegC.t missing']
+  exit=1
+stdC      GATE[verify] FAIL ['control C: unauthorized axiom not visible in its report']
+  exit=1
+extraPos  GATE[verify] FAIL ["extra axioms in F8Verify.statement_matches: ['Lean.ofReduceBool']"]
+  exit=1
+noA       GATE[verify] FAIL ['missing marker: F8V CONTROL A REJECTED']
+  exit=1
+noB       GATE[verify] FAIL ['missing marker: F8V CONTROL B REJECTED']
+  exit=1
+sorryC    GATE[verify] FAIL ['sorry text']
+  exit=1
+
+== control C logic (read from source): the gate appends a failure only if the NegC.t report is missing, lacks F8Verify.NegC.cheat, or is NOT rejected by the allow-list. With the genuine output the report lists [propext, F8Verify.NegC.cheat]; the allow-list function axiom_failures flags the non-standard axiom, so the control is REJECTED as required and the overall verify gate PASSES because the rejection occurred.

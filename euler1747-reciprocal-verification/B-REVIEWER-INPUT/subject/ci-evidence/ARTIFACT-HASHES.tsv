@@ -1,0 +1,3 @@
+github_run	source_commit	github_artifact	archive_filename	size_bytes	sha256
+run 10 (47867017691)	46c6cae	artifact f8u-final-evidence 16084811112	f8u-final-evidence-run10-art16084811112.zip	16195	1d6efeffea3b1d8e4b836e1e4224eb3c7fc562d6074d4bfcd0603033205c5996
+run 10 (47867017691)	46c6cae	artifact f8u-final-receipt 16085436514	f8u-final-receipt-run10-art16085436514.zip	3120030	0a5f850bab47aa517ec4e2d4a44b085d11dad9fb8e7f629192e14b33405aa816

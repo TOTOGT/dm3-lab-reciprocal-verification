@@ -1,0 +1,2 @@
+# Governance documents (reference; PROPOSED, not adopted; not needed to execute the protocol)
+Research Integrity Manual DM3-RV-001 (text of v0.4.2, 40 chapters, 74 requirements) and Researcher's Quick Start DM3-RV-002 (v0.3) with command reference and pinned-replay sequence. Both are marked PROPOSED and awaiting independent review in their own headers. The Euler 1747 operating procedure is PROTOCOL.md; where the manual and PROTOCOL.md differ, follow PROTOCOL.md for this run and record the difference.

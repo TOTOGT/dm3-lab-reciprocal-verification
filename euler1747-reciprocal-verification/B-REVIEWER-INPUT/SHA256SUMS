@@ -1,0 +1,17 @@
+dcc501c02d47af3a779bdb95cfde904cdb3a27bb83e12f227c391d660bb5bca9  ./CLAIM_REGISTER.tsv
+97817e8016282478a5fd71d4d76a67da732ae8d5e35a9e348f96ec380d4ba0c9  ./COMPLIANCE.tsv
+e06bf5cdddfeeb2a6996db5481fc6f6622b302b2e8738312cff8920cb0775778  ./KNOWN_LIMITATIONS.md
+ffa2a57623dcc383db5fd9c1efa772973710714ce7ffdbe0a599369b9dfefdae  ./REPORT_TEMPLATE.md
+770e6100c9b5e01464e2769c2b5463e7713394767e17013aa4f2c1fc89ec84fd  ./REPRODUCE.md
+5644432ddd9eba0709ed08ae215392e1f8ae1ecf93e6114e1c26d7cfc91d9365  ./VERIFICATION_SPEC.md
+f1d22260ade53d167b6d5deb9350090f54674f95ef596fd57065098bf2343c9d  ./subject/ci-evidence/ARTIFACT-HASHES.tsv
+a382e2bbd7aadb6c92eb83cf44e7ec41adf6a997642933fb36c2f51785841a05  ./subject/ci-evidence/PROVENANCE-INCIDENT-DISCLOSURE.md
+1d6efeffea3b1d8e4b836e1e4224eb3c7fc562d6074d4bfcd0603033205c5996  ./subject/ci-evidence/f8u-final-evidence-run10-art16084811112.zip
+0a5f850bab47aa517ec4e2d4a44b085d11dad9fb8e7f629192e14b33405aa816  ./subject/ci-evidence/f8u-final-receipt-run10-art16085436514.zip
+a96a3e6b62481417c8d0d372ac218778a3c601dfd4a3e4d3371f0eb4c7f47535  ./subject/lean-sources/F8Final.lean
+2cb6b7aa3cd913f8e994024efa9da82123b1ba59357397094e33e08a11f3ad93  ./subject/lean-sources/F8Final.out
+ab4c9f7c73a0a478a71e030dd4e94b8e66186f1a2e3aaed061b9be60f8aabeeb  ./subject/lean-sources/F8Verify.lean
+75b2242ed8a17c4f9d48002b76581cc78ca495def4f7a4f1b39edb214c381835  ./subject/lean-sources/PINS.txt
+1fd8b669aff9c294939e84c42b88de31053574fe7102b9aeb0ea1a4d96004869  ./subject/lean-sources/f8u_verify_gate.py
+32c0440e67286538d77508affc4f99f1c6932917317f3e266f4aa7afa2843092  ./subject/lean-sources/lake-manifest.json
+8f4e9e499ed1129b36edf9670686ecf22e136f6f380aee031c44ff47f850ac11  ./subject/manuscript/EULER-1747-CLASSICAL-MANUSCRIPT-v13-FROZEN.md

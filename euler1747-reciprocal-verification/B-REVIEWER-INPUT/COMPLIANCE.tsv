@@ -1,0 +1,26 @@
+requirement_id	claim_id	layer	mandatory	acceptance	status	evidence_class	evidence_path	notes
+R-A-01	A-01	A	YES	own #check output equals the stated type; no extra hypothesis	NOT_RUN			
+R-A-02	A-02	A	YES	written comparison of EulerGood and HHKK Thm 1.1 with exact locations; any mismatch (strictness, positivity, 1) reported	NOT_RUN			
+R-A-03	A-03	A	YES	your own #print axioms output for the three declarations lists only the three standard axioms; or raw CI output inspected and labelled READ	NOT_RUN			
+R-A-04	A-04	A	YES	documented scan method and its output; every non-standard item explained; zero unexplained	NOT_RUN			
+R-A-05	A-05	A	YES	each listed statement read and judged; vacuity question answered with reasons	NOT_RUN			
+R-A-06	A-06	A	YES	written dependency audit: statement, axioms, provenance, relation to the literature; gaps listed	NOT_RUN			
+R-A-07	A-07	A	YES	build log of the chain at the pinned commit finishing without error, or BLOCKED with the exact obstacle	NOT_RUN			
+R-A-08	A-08	A	YES	your hashes match; controls A/B/C outputs inspected; gate script reviewed with a stated judgement	NOT_RUN			
+R-A-09	A-09	A	YES	raw output showing every n in the range has a decomposition; script included	NOT_RUN			
+R-B-01	B-01	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-02	B-02	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-03	B-03	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-04	B-04	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-05	B-05	B	YES	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-06	B-06	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-07	B-07	B	YES	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-08	B-08	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-09	B-09	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+R-B-10	B-10	B	YES (for a Layer B verdict)	a written check of every displayed step, with the location of each step; gaps and any falsified step listed	NOT_RUN			
+P-01		P	YES	independence declaration: you saw no prior dm3-lab verdict before freezing your report (or you state exactly what you saw)	NOT_RUN			
+P-02		P	YES	package integrity: you recomputed SHA256SUMS of the package you were given and it matched	NOT_RUN			
+P-03		P	YES	raw evidence retained: every PASS/FAIL cites a file in your evidence folder	NOT_RUN			
+P-04		P	YES	you did not rely on any dm3-lab automated gate as authority (see KNOWN_LIMITATIONS.md)	NOT_RUN			
+P-05		P	YES	environment declaration: exact toolchain, versions, machine, and which steps you could not run	NOT_RUN			
+P-06		P	YES	report frozen: REPORT.md, COMPLIANCE.tsv and evidence folder hashed before anything is compared	NOT_RUN			
