@@ -1,4 +1,4 @@
-# dm3-lab-reciprocal-verification (PRIVATE)
+# dm3-lab-reciprocal-verification (PUBLIC repository; see PROVENANCE-NOTE-2026-12-19.md)
 dm3-lab / Dan Hawkley (RLT) reciprocal verification: governance documents, tools and evidence. Prepared 2026-12-08. **Nothing here is a certification, and no policy is adopted.** The original manuscript PDF is deliberately NOT in this repository.
 
 ## For a reviewer (GPT or human)
